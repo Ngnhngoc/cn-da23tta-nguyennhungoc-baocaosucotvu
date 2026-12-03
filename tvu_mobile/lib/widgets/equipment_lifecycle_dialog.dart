@@ -5,12 +5,16 @@ class EquipmentLifecycleDialog extends StatefulWidget {
   final int roomId;
   final String roomName;
   final bool canEdit;
+  final VoidCallback? onUpdated;
+  final int? highlightEquipmentId;
 
   const EquipmentLifecycleDialog({
     super.key,
     required this.roomId,
     required this.roomName,
     this.canEdit = true,
+    this.onUpdated,
+    this.highlightEquipmentId,
   });
 
   @override
@@ -101,22 +105,49 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
               onPressed: isSaving
                   ? null
                   : () async {
-                      if (nameCtrl.text.trim().isEmpty) return;
-                      setModalState(() => isSaving = true);
-                      final res = await _api.addEquipment({
-                        'ma_phong_hoc': widget.roomId,
-                        'ten_thiet_bi': nameCtrl.text.trim(),
-                        'loai_thiet_bi': selectedType,
-                        'ma_tai_san': codeCtrl.text.trim().isNotEmpty ? codeCtrl.text.trim() : null,
-                        'chu_ky_bao_tri_thang': int.tryParse(cycleCtrl.text.trim()) ?? 6,
-                      });
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      if (res['status'] == 'success') {
-                        _loadData();
+                      if (nameCtrl.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Đã thêm thiết bị mới!'), backgroundColor: Colors.green),
+                          const SnackBar(content: Text('Vui lòng nhập tên thiết bị!'), backgroundColor: Colors.orange),
                         );
+                        return;
+                      }
+                      setModalState(() => isSaving = true);
+                      try {
+                        final res = await _api.addEquipment({
+                          'ma_phong_hoc': widget.roomId,
+                          'ten_thiet_bi': nameCtrl.text.trim(),
+                          'loai_thiet_bi': selectedType,
+                          'ma_tai_san': codeCtrl.text.trim().isNotEmpty ? codeCtrl.text.trim() : null,
+                          'chu_ky_bao_tri_thang': int.tryParse(cycleCtrl.text.trim()) ?? 6,
+                        });
+                        if (!ctx.mounted) return;
+                        if (res['status'] == 'success') {
+                          Navigator.pop(ctx);
+                          _loadData();
+                          widget.onUpdated?.call();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Đã thêm thiết bị mới!'), backgroundColor: Colors.green),
+                            );
+                          }
+                        } else {
+                          setModalState(() => isSaving = false);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(res['message']?.toString() ?? 'Không thể thêm thiết bị'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) setModalState(() => isSaving = false);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Lỗi thêm thiết bị: $e'), backgroundColor: Colors.red),
+                          );
+                        }
                       }
                     },
               child: Text(isSaving ? 'Đang lưu...' : 'Thêm Thiết Bị'),
@@ -190,22 +221,56 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
               onPressed: isSaving
                   ? null
                   : () async {
-                      if (contentCtrl.text.trim().isEmpty) return;
-                      setModalState(() => isSaving = true);
-                      final res = await _api.addEquipmentMaintenance(eq['ma_thiet_bi'], {
-                        'loai_hoat_dong': selectedActivity,
-                        'noi_dung': contentCtrl.text.trim(),
-                        'chi_phi': double.tryParse(costCtrl.text.trim()) ?? 0,
-                        'trang_thai_moi': selectedStatus,
-                        'ket_qua': selectedStatus,
-                      });
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      if (res['status'] == 'success') {
-                        _loadData();
+                      if (contentCtrl.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Đã ghi nhận bảo trì/sửa chữa!'), backgroundColor: Colors.green),
+                          const SnackBar(content: Text('Vui lòng nhập nội dung thực hiện!'), backgroundColor: Colors.orange),
                         );
+                        return;
+                      }
+                      final eqId = int.tryParse((eq['ma_thiet_bi'] ?? '').toString());
+                      if (eqId == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Không xác định được mã thiết bị!'), backgroundColor: Colors.red),
+                        );
+                        return;
+                      }
+                      setModalState(() => isSaving = true);
+                      try {
+                        final res = await _api.addEquipmentMaintenance(eqId, {
+                          'loai_hoat_dong': selectedActivity,
+                          'noi_dung': contentCtrl.text.trim(),
+                          'chi_phi': double.tryParse(costCtrl.text.trim().replaceAll(',', '').replaceAll('.', '')) ?? 0,
+                          'trang_thai_moi': selectedStatus,
+                          'ket_qua': selectedStatus,
+                        });
+                        if (!ctx.mounted) return;
+                        if (res['status'] == 'success') {
+                          Navigator.pop(ctx);
+                          _loadData();
+                          widget.onUpdated?.call();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Đã ghi nhận bảo trì/sửa chữa!'), backgroundColor: Colors.green),
+                            );
+                          }
+                        } else {
+                          setModalState(() => isSaving = false);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(res['message']?.toString() ?? 'Không thể lưu lịch sử bảo trì'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) setModalState(() => isSaving = false);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Lỗi lưu lịch sử bảo trì: $e'), backgroundColor: Colors.red),
+                          );
+                        }
                       }
                     },
               child: Text(isSaving ? 'Đang lưu...' : 'Lưu Lịch Sử'),
@@ -304,22 +369,49 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
       return const Center(child: Text('Chưa có thiết bị nào được ghi nhận vòng đời trong phòng này.'));
     }
 
+    // Đưa thiết bị đang cần bảo trì (Quá hạn / Sắp đến hạn) hoặc được chọn lên trên cùng
+    final sortedEquipments = List<dynamic>.from(_equipments)
+      ..sort((a, b) {
+        final am = a as Map<String, dynamic>;
+        final bm = b as Map<String, dynamic>;
+        final aId = int.tryParse((am['ma_thiet_bi'] ?? '').toString());
+        final bId = int.tryParse((bm['ma_thiet_bi'] ?? '').toString());
+        if (widget.highlightEquipmentId != null) {
+          if (aId == widget.highlightEquipmentId && bId != widget.highlightEquipmentId) return -1;
+          if (bId == widget.highlightEquipmentId && aId != widget.highlightEquipmentId) return 1;
+        }
+        int rank(String s) => s == 'Quá hạn' ? 0 : (s == 'Sắp đến hạn' ? 1 : 2);
+        return rank((am['tinh_trang_bao_tri'] ?? '').toString())
+            .compareTo(rank((bm['tinh_trang_bao_tri'] ?? '').toString()));
+      });
+
     return ListView.builder(
       padding: const EdgeInsets.all(14),
-      itemCount: _equipments.length,
+      itemCount: sortedEquipments.length,
       itemBuilder: (ctx, i) {
-        final eq = _equipments[i] as Map<String, dynamic>;
+        final eq = sortedEquipments[i] as Map<String, dynamic>;
+        final eqId = int.tryParse((eq['ma_thiet_bi'] ?? '').toString());
         final dueStatus = (eq['tinh_trang_bao_tri'] ?? 'Bình thường').toString();
         final dueCol = _dueColor(dueStatus);
         final history = (eq['lich_su'] as List<dynamic>?) ?? [];
+        final bool isHighlighted = widget.highlightEquipmentId != null && eqId == widget.highlightEquipmentId;
+        final bool shouldExpand = isHighlighted || dueStatus == 'Quá hạn' || dueStatus == 'Sắp đến hạn';
 
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: dueStatus == 'Quá hạn' ? Colors.red.shade200 : Colors.grey.shade200),
+            side: BorderSide(
+              color: isHighlighted
+                  ? Colors.teal.shade600
+                  : (dueStatus == 'Quá hạn'
+                      ? Colors.red.shade300
+                      : (dueStatus == 'Sắp đến hạn' ? Colors.orange.shade300 : Colors.grey.shade200)),
+              width: isHighlighted || dueStatus != 'Bình thường' ? 1.5 : 1,
+            ),
           ),
           child: ExpansionTile(
+            initiallyExpanded: shouldExpand,
             tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             leading: CircleAvatar(
               backgroundColor: dueCol.withValues(alpha: 0.12),
@@ -342,15 +434,41 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
             ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 4,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('🏷️ Mã: ${eq['ma_tai_san'] ?? 'N/A'}', style: const TextStyle(fontSize: 12)),
-                  Text('⏳ Tuổi thọ: ${eq['tuoi_tho_thang'] ?? 0} tháng', style: const TextStyle(fontSize: 12)),
-                  Text('🔧 Sửa chữa: ${eq['so_lan_sua_chua'] ?? 0} lần', style: const TextStyle(fontSize: 12)),
-                  Text('📅 Bảo trì tiếp theo: ${eq['ngay_bao_tri_tiep_theo'] ?? 'Chưa đặt'}',
-                      style: TextStyle(fontSize: 12, color: dueCol, fontWeight: FontWeight.w600)),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text('🏷️ Mã: ${eq['ma_tai_san'] ?? 'N/A'}', style: const TextStyle(fontSize: 12)),
+                      Text('⏳ Tuổi thọ: ${eq['tuoi_tho_thang'] ?? 0} tháng', style: const TextStyle(fontSize: 12)),
+                      Text('🔧 Sửa chữa: ${eq['so_lan_sua_chua'] ?? 0} lần', style: const TextStyle(fontSize: 12)),
+                      Text('📅 Bảo trì tiếp theo: ${eq['ngay_bao_tri_tiep_theo'] ?? 'Chưa đặt'}',
+                          style: TextStyle(fontSize: 12, color: dueCol, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                  if (widget.canEdit) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: dueStatus == 'Quá hạn'
+                                ? Colors.red.shade700
+                                : (dueStatus == 'Sắp đến hạn' ? Colors.orange.shade800 : Colors.teal.shade700),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: () => _showAddMaintenanceDialog(eq),
+                          icon: const Icon(Icons.add_task, size: 14),
+                          label: const Text('Ghi nhận Bảo trì / Sửa chữa', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -361,26 +479,9 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Divider(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Lắp đặt: ${eq['ngay_lap_dat'] ?? 'N/A'} • Bảo hành đến: ${eq['han_bao_hanh'] ?? 'N/A'}',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                        ),
-                        if (widget.canEdit)
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal.shade700,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            onPressed: () => _showAddMaintenanceDialog(eq),
-                            icon: const Icon(Icons.add_task, size: 15),
-                            label: const Text('Ghi nhận Bảo trì / Sửa chữa', style: TextStyle(fontSize: 11.5)),
-                          ),
-                      ],
+                    Text(
+                      'Lắp đặt: ${eq['ngay_lap_dat'] ?? 'N/A'} • Bảo hành đến: ${eq['han_bao_hanh'] ?? 'N/A'} • Chu kỳ: ${eq['chu_ky_bao_tri_thang'] ?? 6} tháng',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                     ),
                     const SizedBox(height: 10),
                     const Text('📜 Timeline Vòng đời & Lịch sử Bảo trì:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),

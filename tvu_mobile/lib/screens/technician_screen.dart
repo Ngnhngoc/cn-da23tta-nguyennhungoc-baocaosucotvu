@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
+import '../widgets/equipment_lifecycle_dialog.dart';
 import '../widgets/user_profile_dialog.dart';
 import 'login_screen.dart';
 
@@ -16,23 +17,40 @@ class TechnicianScreen extends StatefulWidget {
 
 class _TechnicianScreenState extends State<TechnicianScreen> {
   final ApiService _api = ApiService();
+  int _currentTabIndex = 0; // 0: Báo cáo sự cố, 1: Thiết bị & Bảo trì định kỳ
   List<dynamic> _incidents = [];
+  List<dynamic> _rooms = [];
+  List<dynamic> _maintenanceDue = [];
   List<dynamic> _buildings = [];
   List<dynamic> _campuses = [];
   bool _isLoading = true;
   bool _onlyAssignedToMe = true;
 
-  // Bộ lọc KTV
+  // Bộ lọc KTV (Tab Sự cố)
   String _selectedStatus = 'Tất cả';
   String _searchQuery = '';
   String _campusFilter = 'Tất cả';
   String _buildingFilter = 'Tất cả';
   final TextEditingController _searchCtrl = TextEditingController();
 
+  // Bộ lọc Phòng & Thiết bị (Tab Bảo trì định kỳ)
+  String _roomSearchQuery = '';
+  String _roomCampusFilter = 'Tất cả';
+  String _roomBuildingFilter = 'Tất cả';
+  String _roomDueFilter = 'Tất cả';
+  final TextEditingController _roomSearchCtrl = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     _loadAllData();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    _roomSearchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAllData() async {
@@ -41,13 +59,17 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
       _api.getAllIncidents(assignedToMe: _onlyAssignedToMe),
       _api.getBuildings(),
       _api.getCampuses(),
+      _api.getRooms(),
+      _api.getMaintenanceDue(),
     ]);
 
     if (mounted) {
       setState(() {
-        _incidents = results[0] as List<dynamic>;
-        _buildings = results[1] as List<dynamic>;
-        _campuses = results[2] as List<dynamic>;
+        _incidents = results[0];
+        _buildings = results[1];
+        _campuses = results[2];
+        _rooms = results[3];
+        _maintenanceDue = results[4];
         _isLoading = false;
       });
     }
@@ -863,15 +885,741 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
     );
   }
 
+  List<dynamic> get _availableRoomBuildings {
+    if (_roomCampusFilter == 'Tất cả') {
+      return _buildings;
+    }
+    return _buildings.where((b) {
+      if (b is! Map) return false;
+      final campus = _getBuildingCampus(b).trim().toLowerCase();
+      final filter = _roomCampusFilter.trim().toLowerCase();
+      return campus == filter;
+    }).toList();
+  }
+
+  List<dynamic> _getDueItemsForRoom(int roomId) {
+    return _maintenanceDue.where((m) {
+      if (m is! Map) return false;
+      final id = int.tryParse((m['ma_phong_hoc'] ?? '').toString());
+      return id == roomId;
+    }).toList();
+  }
+
+  bool _isDueItemOverdue(Map<String, dynamic> item) {
+    final status = (item['tinh_trang_bao_tri'] ?? '').toString();
+    if (status == 'Quá hạn') return true;
+    final days = int.tryParse((item['so_ngay_con_lai'] ?? '').toString());
+    if (days != null && days < 0) return true;
+    final nextStr = (item['ngay_bao_tri_tiep_theo'] ?? '').toString();
+    final nextDate = DateTime.tryParse(nextStr);
+    if (nextDate != null) {
+      return nextDate.isBefore(DateTime.now());
+    }
+    return false;
+  }
+
+  bool get _hasActiveRoomFilters =>
+      _roomSearchQuery.isNotEmpty ||
+      _roomCampusFilter != 'Tất cả' ||
+      _roomBuildingFilter != 'Tất cả' ||
+      _roomDueFilter != 'Tất cả';
+
+  void _resetRoomFilters() {
+    _roomSearchCtrl.clear();
+    setState(() {
+      _roomSearchQuery = '';
+      _roomCampusFilter = 'Tất cả';
+      _roomBuildingFilter = 'Tất cả';
+      _roomDueFilter = 'Tất cả';
+    });
+  }
+
+  List<dynamic> get _filteredRooms {
+    return _rooms.where((r) {
+      if (r is! Map) return false;
+      // Chỉ hiển thị phòng đang sử dụng cho KTV đi bảo trì
+      if (r['dang_su_dung'] == 0 || r['dang_su_dung'] == false) return false;
+
+      final roomId = int.tryParse((r['ma_phong_hoc'] ?? '').toString()) ?? 0;
+      final soPhong = (r['so_phong_day_du'] ?? r['so_phong'] ?? '').toString().toLowerCase();
+      final pureRoom = (r['so_phong'] ?? '').toString().toLowerCase();
+      final bName = _getRoomBuildingName(r).toLowerCase();
+      final maToa = (r['ma_toa'] ?? (r['day_nha'] is Map ? r['day_nha']['ma_toa'] : '') ?? '').toString().toLowerCase();
+      final cName = _getRoomCampusName(r).trim().toLowerCase();
+
+      // 1. Tìm kiếm số phòng / tòa
+      final q = _roomSearchQuery.trim().toLowerCase();
+      if (q.isNotEmpty) {
+        if (!soPhong.contains(q) && !pureRoom.contains(q) && !bName.contains(q) && !maToa.contains(q)) {
+          return false;
+        }
+      }
+
+      // 2. Lọc theo Khu
+      if (_roomCampusFilter != 'Tất cả') {
+        if (cName != _roomCampusFilter.trim().toLowerCase()) return false;
+      }
+
+      // 3. Lọc theo Tòa
+      if (_roomBuildingFilter != 'Tất cả') {
+        final bFilter = _roomBuildingFilter.toLowerCase().replaceAll('tòa', '').trim();
+        final matchesB = bName.contains(bFilter) ||
+            maToa == bFilter ||
+            'tòa $maToa' == _roomBuildingFilter.toLowerCase() ||
+            bName.contains(_roomBuildingFilter.toLowerCase());
+        if (!matchesB) return false;
+      }
+
+      // 4. Lọc theo tình trạng bảo trì định kỳ
+      if (_roomDueFilter != 'Tất cả') {
+        final dueList = _getDueItemsForRoom(roomId);
+        if (_roomDueFilter == 'Cần bảo trì' && dueList.isEmpty) return false;
+        if (_roomDueFilter == 'Quá hạn') {
+          final hasOverdue = dueList.any((item) => item is Map<String, dynamic> && _isDueItemOverdue(item));
+          if (!hasOverdue) return false;
+        }
+      }
+
+      return true;
+    }).toList();
+  }
+
+  void _openRoomMaintenanceDialog(int roomId, String roomDisplayName, {int? highlightEquipmentId}) {
+    showDialog(
+      context: context,
+      builder: (_) => EquipmentLifecycleDialog(
+        roomId: roomId,
+        roomName: roomDisplayName,
+        canEdit: true,
+        highlightEquipmentId: highlightEquipmentId,
+        onUpdated: () {
+          _loadAllData();
+        },
+      ),
+    );
+  }
+
+  Widget _buildEquipMiniBadge(IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMaintenanceSummaryCard(String label, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 4),
+            Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: color)),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade800, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoomChip(String label, bool isSelected, VoidCallback onTap, {Color? selectedColor}) {
+    final activeColor = selectedColor ?? const Color(0xFF1B5E20);
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: FilterChip(
+        label: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            color: isSelected ? Colors.white : Colors.black87,
+          ),
+        ),
+        selected: isSelected,
+        onSelected: (_) => onTap(),
+        selectedColor: activeColor,
+        backgroundColor: Colors.white,
+        checkmarkColor: Colors.white,
+        showCheckmark: isSelected,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(
+            color: isSelected ? activeColor : Colors.grey.shade300,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    );
+  }
+
+  Widget _buildMaintenanceTab() {
+    final activeRooms = _rooms.where((r) => r is Map && r['dang_su_dung'] != 0 && r['dang_su_dung'] != false).toList();
+    final overdueList = _maintenanceDue
+        .where((item) => item is Map<String, dynamic> && _isDueItemOverdue(item))
+        .toList();
+    final upcomingList = _maintenanceDue
+        .where((item) => item is Map<String, dynamic> && !_isDueItemOverdue(item))
+        .toList();
+    final filteredRooms = _filteredRooms;
+
+    return RefreshIndicator(
+      onRefresh: _loadAllData,
+      child: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          // 1. BANNER TỔNG QUAN BẢO TRÌ ĐỊNH KỲ
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1B5E20), Color(0xFF00695C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: Colors.white24,
+                  child: Icon(Icons.engineering, color: Colors.white, size: 24),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'THIẾT BỊ PHÒNG & BẢO TRÌ ĐỊNH KỲ',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Theo dõi vòng đời thiết bị từng phòng và ghi nhận lịch bảo dưỡng định kỳ',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 2. 3 THẺ THỐNG KÊ NHANH
+          Row(
+            children: [
+              _buildMaintenanceSummaryCard(
+                'Phòng hoạt động',
+                '${activeRooms.length}',
+                Icons.meeting_room_outlined,
+                const Color(0xFF0D47A1),
+              ),
+              const SizedBox(width: 8),
+              _buildMaintenanceSummaryCard(
+                'Quá hạn bảo trì',
+                '${overdueList.length}',
+                Icons.warning_amber_rounded,
+                Colors.red.shade700,
+              ),
+              const SizedBox(width: 8),
+              _buildMaintenanceSummaryCard(
+                'Sắp đến hạn (30 ngày)',
+                '${upcomingList.length}',
+                Icons.schedule,
+                Colors.orange.shade800,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // 3. DANH SÁCH ƯU TIÊN THIẾT BỊ CẦN BẢO TRÌ ĐỊNH KỲ
+          if (_maintenanceDue.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(Icons.notifications_active, size: 18, color: Colors.red.shade700),
+                const SizedBox(width: 6),
+                Text(
+                  'Cần bảo trì định kỳ (${_maintenanceDue.length} thiết bị)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.red.shade800),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 124,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _maintenanceDue.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, idx) {
+                  final item = _maintenanceDue[idx] as Map<String, dynamic>;
+                  final overdue = _isDueItemOverdue(item);
+                  final accent = overdue ? Colors.red.shade700 : Colors.orange.shade800;
+                  final roomId = int.tryParse((item['ma_phong_hoc'] ?? '').toString()) ?? 0;
+                  final equipmentId = int.tryParse((item['ma_thiet_bi'] ?? '').toString());
+                  final roomLabel = (item['so_phong_day_du'] ?? item['so_phong'] ?? 'Phòng #$roomId').toString();
+                  final nextDate = (item['ngay_bao_tri_tiep_theo'] ?? '').toString();
+
+                  return Container(
+                    width: 248,
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: accent.withValues(alpha: 0.4), width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Phòng $roomLabel',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0D47A1)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: accent.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                overdue ? 'Quá hạn' : 'Sắp đến hạn',
+                                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: accent),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          (item['ten_thiet_bi'] ?? 'Thiết bị').toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '📅 Hạn bảo trì: $nextDate',
+                          style: TextStyle(fontSize: 11.5, color: accent, fontWeight: FontWeight.w500),
+                        ),
+                        const Spacer(),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: InkWell(
+                            onTap: () => _openRoomMaintenanceDialog(
+                              roomId,
+                              'Phòng $roomLabel',
+                              highlightEquipmentId: equipmentId,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.teal.shade700,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.build, size: 12, color: Colors.white),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Bảo trì ngay',
+                                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // 4. BỘ LỌC PHÒNG HỌC ĐA TẦNG
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _roomSearchCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Tìm số phòng (VD: B21.102, D71.102, 101...)...',
+                    hintStyle: TextStyle(fontSize: 12.5, color: Colors.grey.shade500),
+                    prefixIcon: const Icon(Icons.search, size: 20, color: Color(0xFF1B5E20)),
+                    suffixIcon: _roomSearchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _roomSearchCtrl.clear();
+                              setState(() => _roomSearchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFF1B5E20), width: 1.5),
+                    ),
+                    isDense: true,
+                  ),
+                  onChanged: (val) => setState(() => _roomSearchQuery = val),
+                ),
+                const SizedBox(height: 8),
+
+                // Lọc theo Khu
+                _buildFilterRow(
+                  icon: '🏛️',
+                  title: 'Khu',
+                  badgeColor: Colors.green.shade50,
+                  badgeTextColor: const Color(0xFF1B5E20),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildRoomChip('Tất cả', _roomCampusFilter == 'Tất cả', () {
+                          setState(() {
+                            _roomCampusFilter = 'Tất cả';
+                            _roomBuildingFilter = 'Tất cả';
+                          });
+                        }),
+                        ..._uniqueCampusList.map((name) => _buildRoomChip(
+                              name,
+                              _roomCampusFilter == name,
+                              () {
+                                setState(() {
+                                  _roomCampusFilter = name;
+                                  _roomBuildingFilter = 'Tất cả';
+                                });
+                              },
+                            )),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Lọc theo Tòa
+                _buildFilterRow(
+                  icon: '🏢',
+                  title: 'Tòa',
+                  badgeColor: Colors.lightGreen.shade50,
+                  badgeTextColor: const Color(0xFF1B5E20),
+                  child: _availableRoomBuildings.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            'Không có tòa nhà nào trong khu này',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildRoomChip('Tất cả', _roomBuildingFilter == 'Tất cả', () {
+                                setState(() => _roomBuildingFilter = 'Tất cả');
+                              }),
+                              ..._availableRoomBuildings.map<Widget>((b) {
+                                final code = b['ma_toa'] ?? '';
+                                final label = 'Tòa $code';
+                                return _buildRoomChip(label, _roomBuildingFilter == label, () {
+                                  setState(() => _roomBuildingFilter = label);
+                                });
+                              }),
+                            ],
+                          ),
+                        ),
+                ),
+
+                // Lọc theo hạn bảo trì
+                _buildFilterRow(
+                  icon: '🔧',
+                  title: 'Bảo trì',
+                  badgeColor: Colors.teal.shade50,
+                  badgeTextColor: Colors.teal.shade800,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildRoomChip('Tất cả', _roomDueFilter == 'Tất cả', () {
+                          setState(() => _roomDueFilter = 'Tất cả');
+                        }),
+                        _buildRoomChip(
+                          'Cần bảo trì',
+                          _roomDueFilter == 'Cần bảo trì',
+                          () => setState(() => _roomDueFilter = 'Cần bảo trì'),
+                          selectedColor: Colors.orange.shade800,
+                        ),
+                        _buildRoomChip(
+                          'Quá hạn',
+                          _roomDueFilter == 'Quá hạn',
+                          () => setState(() => _roomDueFilter = 'Quá hạn'),
+                          selectedColor: Colors.red.shade700,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                if (_hasActiveRoomFilters) ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        foregroundColor: Colors.red.shade700,
+                      ),
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Đặt lại bộ lọc', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      onPressed: _resetRoomFilters,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 5. DANH SÁCH CÁC PHÒNG HỌC & THIẾT BỊ
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Danh sách Phòng & Thiết bị (${filteredRooms.length} phòng)',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1B5E20)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (filteredRooms.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  Icon(Icons.meeting_room_outlined, size: 48, color: Colors.grey.shade400),
+                  const SizedBox(height: 8),
+                  Text(
+                    _hasActiveRoomFilters
+                        ? 'Không tìm thấy phòng học nào khớp bộ lọc'
+                        : 'Chưa có phòng học nào đang hoạt động',
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...filteredRooms.map((r) {
+              final room = r as Map<String, dynamic>;
+              final roomId = int.tryParse((room['ma_phong_hoc'] ?? '').toString()) ?? 0;
+              final roomCode = (room['so_phong_day_du'] ?? room['so_phong'] ?? '#$roomId').toString();
+              final roomDisplayName = 'Phòng $roomCode';
+              final bName = _getRoomBuildingName(room);
+              final cName = _getRoomCampusName(room);
+              final tang = room['tang'] ?? 1;
+              final loaiPhong = (room['loai_phong'] ?? 'Lý thuyết').toString();
+
+              final dueItems = _getDueItemsForRoom(roomId);
+              final overdueCount = dueItems.where((m) => m is Map<String, dynamic> && _isDueItemOverdue(m)).length;
+              final upcomingCount = dueItems.length - overdueCount;
+
+              final acCount = int.tryParse((room['so_may_lanh'] ?? 0).toString()) ?? 0;
+              final fanCount = int.tryParse((room['so_quat'] ?? 0).toString()) ?? 0;
+              final tvCount = int.tryParse((room['so_tivi'] ?? 0).toString()) ?? 0;
+              final pcCount = int.tryParse((room['so_may_tinh'] ?? 0).toString()) ?? 0;
+              final deskCount = int.tryParse((room['so_ban_sinh_vien'] ?? 0).toString()) ?? 0;
+
+              Color statusBg = Colors.green.shade50;
+              Color statusTextCol = Colors.green.shade800;
+              String statusLabel = 'Ổn định';
+              if (overdueCount > 0) {
+                statusBg = Colors.red.shade50;
+                statusTextCol = Colors.red.shade700;
+                statusLabel = '$overdueCount TB quá hạn bảo trì';
+              } else if (upcomingCount > 0) {
+                statusBg = Colors.orange.shade50;
+                statusTextCol = Colors.orange.shade800;
+                statusLabel = '$upcomingCount TB sắp đến hạn';
+              }
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(
+                    color: overdueCount > 0 ? Colors.red.shade200 : Colors.grey.shade200,
+                  ),
+                ),
+                elevation: 1.5,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1B5E20).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.meeting_room, color: Color(0xFF1B5E20), size: 22),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  roomDisplayName,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0D47A1)),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$bName ($cName) • Tầng $tang • $loaiPhong',
+                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: statusBg,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: statusTextCol.withValues(alpha: 0.3)),
+                            ),
+                            child: Text(
+                              statusLabel,
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: statusTextCol),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (acCount > 0) _buildEquipMiniBadge(Icons.ac_unit, 'Máy lạnh: $acCount', Colors.cyan.shade800),
+                          if (fanCount > 0) _buildEquipMiniBadge(Icons.air, 'Quạt: $fanCount', Colors.blue.shade700),
+                          if (tvCount > 0) _buildEquipMiniBadge(Icons.tv, 'TV/Chiếu: $tvCount', Colors.purple.shade700),
+                          if (pcCount > 0) _buildEquipMiniBadge(Icons.computer, 'Máy tính: $pcCount', Colors.indigo.shade700),
+                          if (deskCount > 0) _buildEquipMiniBadge(Icons.chair_alt, 'Bàn SV: $deskCount', Colors.brown.shade600),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.teal.shade700,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: const Icon(Icons.build_circle_outlined, size: 18),
+                          label: const Text(
+                            'Xem Thiết Bị & Bảo Trì Định Kỳ',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          onPressed: () => _openRoomMaintenanceDialog(roomId, roomDisplayName),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final userName = widget.user['ho_va_ten'] ?? 'Kỹ thuật viên';
     final userUnit = widget.user['lop_don_vi'] ?? 'Tổ Kỹ Thuật TVU';
+    final dueCount = _maintenanceDue.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       appBar: AppBar(
-        title: const Text('Kỹ Thuật Viên TVU', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          _currentTabIndex == 0 ? 'Kỹ Thuật Viên TVU' : 'Thiết Bị & Bảo Trì Định Kỳ',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF1B5E20), // Xanh lá kỹ thuật
         foregroundColor: Colors.white,
         elevation: 0,
@@ -918,7 +1666,65 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
           ),
         ],
       ),
-      body: Column(
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentTabIndex,
+        selectedItemColor: const Color(0xFF1B5E20),
+        unselectedItemColor: Colors.grey.shade600,
+        backgroundColor: Colors.white,
+        type: BottomNavigationBarType.fixed,
+        onTap: (index) => setState(() => _currentTabIndex = index),
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.assignment_outlined),
+            activeIcon: Icon(Icons.assignment),
+            label: 'Báo Cáo Sự Cố',
+          ),
+          BottomNavigationBarItem(
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.build_circle_outlined),
+                if (dueCount > 0)
+                  Positioned(
+                    right: -6,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
+                      child: Text(
+                        '$dueCount',
+                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            activeIcon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.build_circle),
+                if (dueCount > 0)
+                  Positioned(
+                    right: -6,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
+                      child: Text(
+                        '$dueCount',
+                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            label: 'Thiết Bị & Bảo Trì',
+          ),
+        ],
+      ),
+      body: _currentTabIndex == 1
+          ? _buildMaintenanceTab()
+          : Column(
         children: [
           // Header KTV
           Container(

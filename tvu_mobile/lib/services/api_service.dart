@@ -673,7 +673,13 @@ class ApiService {
   Future<Map<String, dynamic>> getRoomEquipments(int roomId) async {
     try {
       final response = await _dio.get('/rooms/$roomId/equipments');
-      return response.data;
+      if (response.data is Map<String, dynamic>) {
+        return response.data as Map<String, dynamic>;
+      }
+      return {'status': 'error', 'message': 'Phản hồi máy chủ không hợp lệ'};
+    } on DioException catch (e) {
+      final msg = (e.response?.data is Map) ? (e.response?.data['message']?.toString() ?? e.message) : e.message;
+      return {'status': 'error', 'message': 'Lỗi tải thiết bị: ${msg ?? 'Không thể kết nối máy chủ'}'};
     } catch (e) {
       return {'status': 'error', 'message': 'Lỗi tải thiết bị: $e'};
     }
@@ -682,7 +688,13 @@ class ApiService {
   Future<Map<String, dynamic>> addEquipment(Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/equipments', data: data);
-      return response.data;
+      if (response.data is Map<String, dynamic>) {
+        return response.data as Map<String, dynamic>;
+      }
+      return {'status': 'error', 'message': 'Phản hồi máy chủ không hợp lệ'};
+    } on DioException catch (e) {
+      final msg = (e.response?.data is Map) ? (e.response?.data['message']?.toString() ?? e.message) : e.message;
+      return {'status': 'error', 'message': 'Lỗi thêm thiết bị: ${msg ?? 'Không thể kết nối máy chủ'}'};
     } catch (e) {
       return {'status': 'error', 'message': 'Lỗi thêm thiết bị: $e'};
     }
@@ -691,7 +703,13 @@ class ApiService {
   Future<Map<String, dynamic>> addEquipmentMaintenance(int equipmentId, Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('/equipments/$equipmentId/maintenance', data: data);
-      return response.data;
+      if (response.data is Map<String, dynamic>) {
+        return response.data as Map<String, dynamic>;
+      }
+      return {'status': 'error', 'message': 'Phản hồi máy chủ không hợp lệ'};
+    } on DioException catch (e) {
+      final msg = (e.response?.data is Map) ? (e.response?.data['message']?.toString() ?? e.message) : e.message;
+      return {'status': 'error', 'message': 'Lỗi ghi nhận bảo trì: ${msg ?? 'Không thể kết nối máy chủ'}'};
     } catch (e) {
       return {'status': 'error', 'message': 'Lỗi ghi nhận bảo trì: $e'};
     }

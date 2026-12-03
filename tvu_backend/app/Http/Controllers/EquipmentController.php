@@ -23,6 +23,57 @@ class EquipmentController extends Controller
             ->orderBy('ma_thiet_bi', 'asc')
             ->get();
 
+        // Nếu phòng chưa có bản ghi vòng đời thiết bị nào nhưng có khai báo số lượng thiết bị trong PHONG_HOC -> tự động khởi tạo
+        if ($equipments->isEmpty()) {
+            $today = Carbon::now()->format('Y-m-d');
+            $autoList = [];
+            if (($room->so_may_lanh ?? 0) > 0) {
+                $autoList[] = ['ten' => 'Hệ thống Máy lạnh (' . $room->so_may_lanh . ' máy)', 'loai' => 'Máy lạnh', 'code' => 'TVU-ML-' . $roomId, 'cycle' => 6];
+            }
+            if (($room->so_tivi ?? 0) > 0) {
+                $autoList[] = ['ten' => 'Tivi / Máy chiếu (' . $room->so_tivi . ' bộ)', 'loai' => 'TV/Máy chiếu', 'code' => 'TVU-TV-' . $roomId, 'cycle' => 12];
+            }
+            if (($room->so_quat ?? 0) > 0) {
+                $autoList[] = ['ten' => 'Hệ thống Quạt (' . $room->so_quat . ' cái)', 'loai' => 'Quạt', 'code' => 'TVU-Q-' . $roomId, 'cycle' => 6];
+            }
+            if (($room->so_may_tinh ?? 0) > 0) {
+                $autoList[] = ['ten' => 'Dàn Máy tính thực hành (' . $room->so_may_tinh . ' bộ)', 'loai' => 'Máy tính', 'code' => 'TVU-PC-' . $roomId, 'cycle' => 6];
+            }
+            foreach ($autoList as $item) {
+                $newId = DB::table('THIET_BI')->insertGetId([
+                    'ma_phong_hoc'           => $roomId,
+                    'ma_tai_san'             => $item['code'],
+                    'ten_thiet_bi'           => $item['ten'],
+                    'loai_thiet_bi'          => $item['loai'],
+                    'ngay_lap_dat'           => $today,
+                    'han_bao_hanh'           => Carbon::now()->addYears(2)->format('Y-m-d'),
+                    'chu_ky_bao_tri_thang'   => $item['cycle'],
+                    'ngay_bao_tri_gan_nhat'  => $today,
+                    'ngay_bao_tri_tiep_theo' => Carbon::now()->addMonths($item['cycle'])->format('Y-m-d'),
+                    'trang_thai'             => 'Hoạt động tốt',
+                    'created_at'             => now(),
+                    'updated_at'             => now(),
+                ]);
+                DB::table('LICH_SU_BAO_TRI')->insert([
+                    'ma_thiet_bi'     => $newId,
+                    'loai_hoat_dong'  => 'Lắp đặt mới',
+                    'ngay_thuc_hien'  => now()->format('Y-m-d H:i:s'),
+                    'nguoi_thuc_hien' => 'Ban Quản lý CSVC',
+                    'noi_dung'        => 'Khởi tạo hồ sơ vòng đời thiết bị của phòng.',
+                    'chi_phi'         => 0,
+                    'ket_qua'         => 'Hoạt động tốt',
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ]);
+            }
+            if (!empty($autoList)) {
+                $equipments = DB::table('THIET_BI')
+                    ->where('ma_phong_hoc', $roomId)
+                    ->orderBy('ma_thiet_bi', 'asc')
+                    ->get();
+            }
+        }
+
         $now = Carbon::now();
         $result = [];
 
@@ -42,7 +93,7 @@ class EquipmentController extends Controller
                 $daysUntilDue = $now->diffInDays($nextDate, false);
                 if ($daysUntilDue < 0) {
                     $dueStatus = 'Quá hạn';
-                } elseif ($daysUntilDue <= 14) {
+                } elseif ($daysUntilDue <= 30) {
                     $dueStatus = 'Sắp đến hạn';
                 }
             }
@@ -152,27 +203,30 @@ class EquipmentController extends Controller
         ]);
 
         $now = Carbon::now();
-        $ngayThucHien = $request->input('ngay_thuc_hien', $now->format('Y-m-d H:i:s'));
-        $nguoiThucHien = $request->input('nguoi_thuc_hien', $request->user() ? $request->user()->ho_va_ten : 'Kỹ thuật viên');
+        $ngayThucHien = $request->input('ngay_thuc_hien') ?: $now->format('Y-m-d H:i:s');
+        $nguoiThucHien = $request->input('nguoi_thuc_hien') ?: ($request->user() ? $request->user()->ho_va_ten : 'Kỹ thuật viên');
 
         DB::table('LICH_SU_BAO_TRI')->insert([
-            'ma_thiet_bi'     => $id,
+            'ma_thiet_bi'     => (int) $id,
             'loai_hoat_dong'  => $request->input('loai_hoat_dong'),
             'ngay_thuc_hien'  => $ngayThucHien,
             'nguoi_thuc_hien' => $nguoiThucHien,
             'noi_dung'        => $request->input('noi_dung'),
-            'chi_phi'         => (float) $request->input('chi_phi', 0),
-            'ket_qua'         => $request->input('ket_qua', 'Hoàn thành'),
+            'chi_phi'         => (int) round((float) $request->input('chi_phi', 0)),
+            'ket_qua'         => $request->input('ket_qua') ?: 'Hoàn thành',
             'created_at'      => now(),
             'updated_at'      => now(),
         ]);
 
-        $newStatus = $request->input('trang_thai_moi', 'Hoạt động tốt');
+        $newStatus = $request->input('trang_thai_moi') ?: 'Hoạt động tốt';
         $cycle = (int) ($eq->chu_ky_bao_tri_thang ?? 6);
+        if ($cycle <= 0) {
+            $cycle = 6;
+        }
         $dateOnly = Carbon::parse($ngayThucHien)->format('Y-m-d');
         $nextMaint = Carbon::parse($dateOnly)->addMonths($cycle)->format('Y-m-d');
 
-        DB::table('THIET_BI')->where('ma_thiet_bi', $id)->update([
+        DB::table('THIET_BI')->where('ma_thiet_bi', (int) $id)->update([
             'ngay_bao_tri_gan_nhat'  => $dateOnly,
             'ngay_bao_tri_tiep_theo' => $nextMaint,
             'trang_thai'             => $newStatus,
@@ -190,13 +244,40 @@ class EquipmentController extends Controller
      */
     public function getMaintenanceDue()
     {
-        $limitDate = Carbon::now()->addDays(30)->format('Y-m-d');
+        $now = Carbon::now();
+        $limitDate = $now->copy()->addDays(30)->format('Y-m-d');
         $list = DB::table('THIET_BI')
             ->join('PHONG_HOC', 'THIET_BI.ma_phong_hoc', '=', 'PHONG_HOC.ma_phong_hoc')
+            ->leftJoin('DAY_NHA', 'PHONG_HOC.ma_day_nha', '=', 'DAY_NHA.ma_day_nha')
             ->whereDate('THIET_BI.ngay_bao_tri_tiep_theo', '<=', $limitDate)
             ->orderBy('THIET_BI.ngay_bao_tri_tiep_theo', 'asc')
-            ->select('THIET_BI.*', 'PHONG_HOC.so_phong', 'PHONG_HOC.ma_qr_dinh_danh')
-            ->get();
+            ->select(
+                'THIET_BI.*',
+                'PHONG_HOC.so_phong',
+                'PHONG_HOC.ma_qr_dinh_danh',
+                'DAY_NHA.ma_toa',
+                'DAY_NHA.ten_day_nha'
+            )
+            ->get()
+            ->map(function ($item) use ($now) {
+                $nextDate = $item->ngay_bao_tri_tiep_theo ? Carbon::parse($item->ngay_bao_tri_tiep_theo) : null;
+                $daysUntilDue = $nextDate ? $now->diffInDays($nextDate, false) : null;
+                $dueStatus = 'Sắp đến hạn';
+                if ($daysUntilDue !== null && $daysUntilDue < 0) {
+                    $dueStatus = 'Quá hạn';
+                }
+                $soPhong = $item->so_phong ?? '';
+                $maToa = $item->ma_toa ?? '';
+                $soPhongDayDu = ($maToa && !str_contains(strtoupper($soPhong), strtoupper($maToa)))
+                    ? ($maToa . '.' . $soPhong)
+                    : $soPhong;
+
+                $arr = (array) $item;
+                $arr['so_phong_day_du'] = $soPhongDayDu;
+                $arr['so_ngay_con_lai'] = $daysUntilDue;
+                $arr['tinh_trang_bao_tri'] = $dueStatus;
+                return $arr;
+            });
 
         return response()->json([
             'status' => 'success',

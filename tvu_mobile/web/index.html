@@ -18,8 +18,106 @@
 
   <title>TVU Facility - Báo Cáo Sự Cố</title>
   <link rel="manifest" href="manifest.json">
-  <!-- ZXing library for Web Barcode / QR Scanning -->
+  <!-- ZXing & jsQR libraries for Web Barcode / QR Scanning (Camera + Uploaded Image) -->
   <script defer src="https://unpkg.com/@zxing/library@0.19.1" type="application/javascript"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" type="application/javascript"></script>
+  <script>
+    window.decodeQrFromDataUrl = async function (dataUrl) {
+      function loadImage(src) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () { resolve(img); };
+          img.onerror = function (err) { reject(err); };
+          img.src = src;
+        });
+      }
+
+      function renderToCanvas(img, pad, maxSide) {
+        var scale = 1;
+        var largest = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        if (maxSide && largest > maxSide) {
+          scale = maxSide / largest;
+        } else if (largest < 300 && largest > 0) {
+          scale = 300 / largest;
+        }
+        var w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+        var h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w + pad * 2;
+        canvas.height = h + pad * 2;
+        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, pad, pad, w, h);
+        return { canvas: canvas, ctx: ctx };
+      }
+
+      try {
+        var img = await loadImage(dataUrl);
+
+        // 1. Native BarcodeDetector (Chrome/Edge trên Windows, hỗ trợ cả offline)
+        if ('BarcodeDetector' in window) {
+          try {
+            var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            var barcodes = await detector.detect(img);
+            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+              return String(barcodes[0].rawValue);
+            }
+            var padded = renderToCanvas(img, 32, 1600);
+            var paddedCodes = await detector.detect(padded.canvas);
+            if (paddedCodes && paddedCodes.length > 0 && paddedCodes[0].rawValue) {
+              return String(paddedCodes[0].rawValue);
+            }
+          } catch (e) {}
+        }
+
+        // 2. jsQR (hỗ trợ mọi trình duyệt, thử ảnh gốc và ảnh có viền trắng quiet-zone)
+        if (typeof window.jsQR === 'function') {
+          var attempts = [
+            { pad: 0, maxSide: 1400 },
+            { pad: 36, maxSide: 1400 },
+            { pad: 24, maxSide: 800 }
+          ];
+          for (var i = 0; i < attempts.length; i++) {
+            try {
+              var res = renderToCanvas(img, attempts[i].pad, attempts[i].maxSide);
+              var imageData = res.ctx.getImageData(0, 0, res.canvas.width, res.canvas.height);
+              var decoded = window.jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: 'attemptBoth'
+              });
+              if (decoded && decoded.data) {
+                return String(decoded.data);
+              }
+            } catch (e) {}
+          }
+        }
+
+        // 3. Fallback ZXing BrowserQRCodeReader
+        if (window.ZXing && window.ZXing.BrowserQRCodeReader) {
+          try {
+            var reader = new window.ZXing.BrowserQRCodeReader();
+            var zRes = await reader.decodeFromImageElement(img);
+            if (zRes && zRes.getText && zRes.getText()) {
+              return String(zRes.getText());
+            }
+          } catch (e) {}
+          try {
+            var paddedZ = renderToCanvas(img, 36, 1200);
+            var paddedImg = await loadImage(paddedZ.canvas.toDataURL('image/png'));
+            var reader2 = new window.ZXing.BrowserQRCodeReader();
+            var zRes2 = await reader2.decodeFromImageElement(paddedImg);
+            if (zRes2 && zRes2.getText && zRes2.getText()) {
+              return String(zRes2.getText());
+            }
+          } catch (e) {}
+        }
+      } catch (err) {
+        console.error('decodeQrFromDataUrl error:', err);
+      }
+      return '';
+    };
+  </script>
 </head>
 <body style="margin: 0; background-color: #0D47A1;">
   <!-- Màn hình chờ tải ứng dụng khi mở trên điện thoại & máy tính -->

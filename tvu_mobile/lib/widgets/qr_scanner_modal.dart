@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../utils/qr_image_decoder.dart';
 
 class QrScannerModal extends StatefulWidget {
   final Function(String code) onScanned;
@@ -39,8 +41,12 @@ class _QrScannerModalState extends State<QrScannerModal>
   late final Animation<double> _scanLineAnimation;
 
   final TextEditingController _quickInputCtrl = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
   bool _hasDetected = false;
   bool _torchEnabled = false;
+  bool _isDecodingImage = false;
+  String? _uploadError;
+  Uint8List? _uploadedPreviewBytes;
 
   @override
   void initState() {
@@ -91,6 +97,73 @@ class _QrScannerModalState extends State<QrScannerModal>
     _hasDetected = true;
     Navigator.of(context).pop();
     widget.onScanned(code.trim());
+  }
+
+  /// Tải hình ảnh chứa mã QR từ máy tính / thư viện ảnh và tự động giải mã
+  Future<void> _pickAndScanQrImage() async {
+    if (_isDecodingImage || _hasDetected) return;
+
+    try {
+      final XFile? picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+      );
+      if (picked == null || !mounted) return;
+
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+
+      setState(() {
+        _isDecodingImage = true;
+        _uploadError = null;
+        _uploadedPreviewBytes = bytes;
+      });
+
+      String? decodedCode;
+
+      if (kIsWeb) {
+        final lowerName = picked.name.toLowerCase();
+        String mimeType = 'image/png';
+        if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
+          mimeType = 'image/jpeg';
+        } else if (lowerName.endsWith('.webp')) {
+          mimeType = 'image/webp';
+        } else if (lowerName.endsWith('.gif')) {
+          mimeType = 'image/gif';
+        }
+        decodedCode = await decodeQrImageBytes(bytes, mimeType: mimeType);
+      } else {
+        final BarcodeCapture? capture = await _scannerController.analyzeImage(picked.path);
+        if (capture != null) {
+          for (final barcode in capture.barcodes) {
+            final value = barcode.rawValue?.trim();
+            if (value != null && value.isNotEmpty) {
+              decodedCode = value;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!mounted) return;
+
+      if (decodedCode != null && decodedCode.isNotEmpty) {
+        setState(() {
+          _isDecodingImage = false;
+        });
+        _selectCode(decodedCode);
+      } else {
+        setState(() {
+          _isDecodingImage = false;
+          _uploadError = 'Không tìm thấy mã QR hợp lệ trong ảnh. Vui lòng chọn ảnh rõ nét và không bị cắt mất góc mã QR.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isDecodingImage = false;
+        _uploadError = 'Lỗi khi đọc ảnh mã QR: $e';
+      });
+    }
   }
 
   @override
@@ -145,7 +218,7 @@ class _QrScannerModalState extends State<QrScannerModal>
                             ),
                           ),
                           Text(
-                            'Đưa camera vào mã QR dán tại phòng học',
+                            'Đưa camera vào mã QR hoặc tải hình ảnh mã QR lên',
                             style: TextStyle(
                               color: Colors.white70,
                               fontSize: 11.5,
@@ -198,7 +271,7 @@ class _QrScannerModalState extends State<QrScannerModal>
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Vui lòng kiểm tra quyền truy cập máy ảnh của trình duyệt hoặc sử dụng các nút chọn phòng nhanh bên dưới.',
+                                'Vui lòng kiểm tra quyền truy cập máy ảnh hoặc bấm nút tải ảnh mã QR lên bên dưới.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.grey.shade400,
@@ -284,6 +357,28 @@ class _QrScannerModalState extends State<QrScannerModal>
                       ),
                     ),
 
+                    // Nút tải ảnh mã QR nhanh ở góc trên bên trái khung camera
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D47A1).withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.add_photo_alternate_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          tooltip: 'Tải hình ảnh mã QR lên',
+                          onPressed: _isDecodingImage ? null : _pickAndScanQrImage,
+                        ),
+                      ),
+                    ),
+
                     // Nút điều khiển camera: Đổi camera & Bật/Tắt flash
                     Positioned(
                       top: 10,
@@ -352,16 +447,117 @@ class _QrScannerModalState extends State<QrScannerModal>
                         ),
                       ),
                     ),
+
+                    // Lớp phủ loading khi đang giải mã ảnh tải lên
+                    if (_isDecodingImage)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          child: const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              CircularProgressIndicator(color: Color(0xFF00E5FF)),
+                              SizedBox(height: 12),
+                              Text(
+                                'Đang đọc mã QR từ hình ảnh...',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
 
-              // 3. KHU VỰC CHỌN NHANH & NHẬP TAY (HỖ TRỢ THỬ NGHIỆM)
+              // 3. KHU VỰC TẢI ẢNH MÃ QR, CHỌN NHANH & NHẬP TAY
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Nút tải hình ảnh mã QR từ máy / thư viện
+                    SizedBox(
+                      height: 44,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFE3F2FD),
+                          foregroundColor: const Color(0xFF0D47A1),
+                          elevation: 0,
+                          side: const BorderSide(color: Color(0xFF0D47A1), width: 1.2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _isDecodingImage ? null : _pickAndScanQrImage,
+                        icon: _isDecodingImage
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFF0D47A1),
+                                ),
+                              )
+                            : const Icon(Icons.upload_file_rounded, size: 20),
+                        label: Text(
+                          _isDecodingImage
+                              ? 'Đang phân tích hình ảnh mã QR...'
+                              : 'Tải hình ảnh mã QR từ máy / thư viện',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Hiển thị cảnh báo nếu ảnh tải lên không chứa mã QR hợp lệ
+                    if (_uploadError != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: Row(
+                          children: [
+                            if (_uploadedPreviewBytes != null) ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.memory(
+                                  _uploadedPreviewBytes!,
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ] else ...[
+                              Icon(Icons.error_outline, color: Colors.red.shade700, size: 22),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(
+                              child: Text(
+                                _uploadError!,
+                                style: TextStyle(
+                                  color: Colors.red.shade800,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
                     // Danh sách mã phòng mẫu TVU để test nhanh
                     if (widget.availableRooms != null &&
                         widget.availableRooms!.isNotEmpty) ...[

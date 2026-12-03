@@ -66,14 +66,43 @@ Hệ thống hoạt động theo mô hình Client - Server kết nối đồng b
 
 ---
 
-## 4. HƯỚNG DẪN KHỞI ĐỘNG VÀ VẬN HÀNH HỆ THỐNG
+## 4. HƯỚNG DẪN CÀI ĐẶT, KHỞI ĐỘNG VÀ VẬN HÀNH HỆ THỐNG
 
-Bạn có thể chạy và trải nghiệm hệ thống theo **2 cách** dưới đây:
+### 🔧 4.1. Yêu Cầu Môi Trường & Chuẩn Bị Lần Đầu (Chỉ làm 1 lần khi mới tải dự án)
+* **Phần mềm cần có:** **Laragon** (đã tích hợp sẵn PHP `>= 8.1`, MySQL `8.0`, Composer), **Flutter SDK** (chỉ cần nếu muốn chỉnh sửa code và biên dịch lại Web/APK), **LDPlayer** (nếu chạy giả lập Android).
+* **Khởi tạo Cơ sở dữ liệu (`tvu_suco`):**
+  1. Mở **Laragon** -> nhấn **Start All** để bật MySQL (cổng `3306`).
+  2. Nhấp đúp file **`scripts\restore_database.bat`** để tự động tạo database `tvu_suco` và nạp dữ liệu mẫu từ `database_backup\tvu_suco_latest.sql`.
+* **Cấu hình Backend Laravel (nếu máy mới chưa có file `.env` hoặc thư mục `vendor`):**
+  ```bash
+  cd tvu_backend
+  copy .env.example .env
+  composer install
+  php artisan key:generate
+  ```
+  Sau đó kiểm tra lại thông tin kết nối CSDL trong file `tvu_backend\.env`:
+  ```env
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=tvu_suco
+  DB_USERNAME=root
+  DB_PASSWORD=
+  ```
+
+---
+
+### ⚡ 4.2. Chạy Nhanh Hàng Ngày (Tóm Tắt 3 Bước)
+1. **Bật Laragon** -> nhấn **Start All** (đảm bảo MySQL cổng `3306` đang chạy).
+2. **Bật Backend API:** Nhấp đúp file **`1_start_backend.bat`** (giữ nguyên cửa sổ đen thu nhỏ, không tắt).
+3. **Bật Web Frontend:** Nhấp đúp file **`scripts\run_web_frontend.bat`**, sau đó mở trình duyệt vào **[http://localhost:8088](http://localhost:8088)**.
+
+---
 
 ### 🌟 CÁCH 1: Chạy Trực Tiếp Trên Trình Duyệt Web (Nhanh nhất & Đầy đủ tính năng nhất - KHUYẾN NGHỊ)
 
 #### 🔹 Bước 1: Khởi động Backend Laravel & MySQL
-1. Mở phần mềm **Laragon** -> Nhấn nút **Start All** (đảm bảo dịch vụ MySQL và Apache/Nginx hoạt động, cổng 3306 mở).
+1. Mở phần mềm **Laragon** -> Nhấn nút **Start All** (đảm bảo dịch vụ MySQL và Apache/Nginx hoạt động, cổng `3306` mở).
 2. Nhấp đúp chuột (Double-click) vào file:  
    👉 **`1_start_backend.bat`**  
    *(Cửa sổ dòng lệnh Backend sẽ mở ra và thông báo máy chủ đang chạy tại `http://0.0.0.0:8000`).*
@@ -82,19 +111,22 @@ Bạn có thể chạy và trải nghiệm hệ thống theo **2 cách** dưới
 #### 🔹 Bước 2: Khởi động Giao diện Web Frontend
 1. Vào thư mục `scripts`, nhấp đúp chuột vào file:  
    👉 **`scripts\run_web_frontend.bat`**  
-   *(Hệ thống sẽ tự động khởi chạy Web Server siêu tốc tại cổng `8088`).*
+   *(Hệ thống sẽ tự động khởi chạy Web Server tại cổng `8088` từ bản build sẵn trong `tvu_mobile\build\web`).*
 2. Mở trình duyệt Web (Google Chrome, Microsoft Edge, Cốc Cốc) và truy cập:  
    👉 **[http://localhost:8088](http://localhost:8088)**
 3. Đăng nhập bằng các tài khoản mẫu ở mục 5 để kiểm thử đầy đủ các chức năng.
+
+> **Lưu ý khi chỉnh sửa mã nguồn Flutter (`tvu_mobile`):** Sau khi sửa code Dart, chạy lệnh `cd tvu_mobile && flutter build web --release` để biên dịch lại bản Web mới, sau đó nhấn **`Ctrl + F5`** trên trình duyệt.
 
 ---
 
 ### 📱 CÁCH 2: Chạy Ứng Dụng Android APK (Trên Giả Lập LDPlayer Hoặc Điện Thoại Thật)
 
 #### 🔹 Bước 1: Khởi động Backend Laravel & MySQL
-1. Chạy file **`1_start_backend.bat`** như ở Cách 1.
+1. Chạy file **`1_start_backend.bat`** như ở Cách 1 (đảm bảo cổng `8000` đang hoạt động).
 
 #### 🔹 Bước 2: Xuất file APK (Build APK)
+*(Nếu không sửa code, có thể dùng luôn file `apk_output\TVU_Facility.apk` có sẵn).*
 1. Trong thư mục gốc đồ án, nhấp đúp chuột vào file:  
    👉 **`2_build_apk.bat`**
 2. Script sẽ tự động nạp dependencies, biên dịch và lưu file thành phẩm tại:  
@@ -105,14 +137,65 @@ Bạn có thể chạy và trải nghiệm hệ thống theo **2 cách** dưới
 1. Mở phần mềm giả lập **LDPlayer** trên máy tính.
 2. Kéo và thả file **`TVU_Facility.apk`** vào cửa sổ LDPlayer để tự động cài đặt.
 3. Mở ứng dụng **TVU Facility** lên để đăng nhập và kiểm thử.
-   * *Lưu ý cấu hình IP:* Ứng dụng mặc định kết nối qua IP mạng máy tính. Nếu đổi mạng WiFi, bấm vào biểu tượng `<->` ở góc trên màn hình Đăng nhập để chọn lại IP máy tính của bạn.
+   * *Lưu ý cấu hình IP:* Mặc định LDPlayer kết nối tới máy tính qua `http://10.0.2.2:8000/api`. Nếu chạy trên điện thoại thật cùng mạng WiFi, bấm vào biểu tượng `<->` ở góc trên màn hình Đăng nhập để nhập địa chỉ IP LAN của máy tính (hiển thị sẵn trong cửa sổ `1_start_backend.bat`).
+
+---
+
+### 💻 CÁCH 3: Khởi Động & Quản Lý Hệ Thống Bằng Terminal (PowerShell / CMD)
+*(Đảm bảo đã mở **Laragon** → **Start All** trước để MySQL cổng `3306` hoạt động).*
+
+Mở **2 cửa sổ Terminal** tại thư mục gốc dự án (`c:\laragon\www\cn-da23tta-nguyennhungoc-baocaosucotvu`) và chạy lần lượt:
+
+* **Terminal 1 — Chạy Backend Laravel (cổng `8000`):**
+  ```powershell
+  cd tvu_backend
+  php artisan serve --host=0.0.0.0 --port=8000
+  ```
+  *(Giữ nguyên cửa sổ này mở; API hoạt động tại `http://localhost:8000/api`)*.
+
+* **Terminal 2 — Chạy Giao Diện Flutter Web (cổng `8088`):**
+  * **Chạy nhanh bằng bản build sẵn (khuyến nghị):**
+    ```powershell
+    cd tvu_mobile\build\web
+    php -S 0.0.0.0:8088
+    ```
+    Sau đó mở trình duyệt vào: **[http://localhost:8088](http://localhost:8088)**
+  * **Hoặc chạy chế độ phát triển (khi đang sửa code Dart muốn test ngay):**
+    ```powershell
+    cd tvu_mobile
+    flutter run -d chrome
+    ```
+    *(Hoặc chạy trên cổng cố định `8088`: `flutter run -d web-server --web-hostname=0.0.0.0 --web-port=8088`)*
+
+* **Biên dịch (Build) lại sau khi chỉnh sửa mã nguồn Flutter:**
+  ```powershell
+  # Build lại bản Web Release
+  cd tvu_mobile
+  flutter build web --release
+
+  # Build lại file Android APK Release
+  flutter build apk --release
+  ```
+
+* **Tắt hệ thống từ Terminal:**
+  * Nhấn **`Ctrl + C`** tại mỗi cửa sổ Terminal đang chạy server, hoặc chạy lệnh:
+    ```powershell
+    .\3_stop_system.bat
+    ```
+
+---
+
+### 💾 SAO LƯU & KHÔI PHỤC DỮ LIỆU (MYSQL)
+* **Sao lưu dữ liệu hiện tại:** Chạy file **`scripts\backup_database.bat`** -> file sao lưu mới nhất sẽ được xuất ra `database_backup\tvu_suco_latest.sql`.
+* **Khôi phục dữ liệu:** Chạy file **`scripts\restore_database.bat`** để nạp lại toàn bộ bảng và dữ liệu mẫu vào CSDL `tvu_suco`.
 
 ---
 
 ### 🛑 HƯỚNG DẪN TẮT HỆ THỐNG AN TOÀN
 Khi kết thúc phiên làm việc:
-* Nhấp đúp chuột vào file: 👉 **`3_stop_system.bat`**  
-* Toàn bộ các tiến trình đang chiếm dụng cổng `8000` (Backend) và `8088` (Frontend) sẽ được giải phóng hoàn toàn và an toàn.
+1. Nhấp đúp chuột vào file: 👉 **`3_stop_system.bat`**  
+   *(Toàn bộ tiến trình đang chiếm dụng cổng `8000` (Backend) và `8088` (Frontend) sẽ được đóng và giải phóng hoàn toàn).*
+2. (Tùy chọn) Mở **Laragon** -> nhấn **Stop** nếu không còn sử dụng MySQL.
 
 ---
 
