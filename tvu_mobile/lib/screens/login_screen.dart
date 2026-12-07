@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../widgets/tvu_chrome.dart';
 import 'teacher_student_screen.dart';
 import 'technician_screen.dart';
 import 'admin_screen.dart';
@@ -16,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   final ApiService _apiService = ApiService();
   bool _isLoading = false;
+  bool _obscurePassword = true;
 
   void _handleLogin() async {
     final username = _usernameController.text.trim();
@@ -154,76 +156,146 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                icon: const Icon(Icons.settings_ethernet, color: Colors.grey),
-                tooltip: 'Cấu hình địa chỉ Server',
-                onPressed: _showServerConfigDialog,
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.school, size: 80, color: Color(0xFF0D47A1)),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'ĐĂNG NHẬP',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF0D47A1)),
-                    ),
-                    const SizedBox(height: 40),
-                    TextField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Mã SV / Email / Tên đăng nhập',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.person),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _passwordController,
-                      obscureText: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Mật khẩu',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.lock),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0D47A1),
-                          foregroundColor: Colors.white,
+      backgroundColor: TvuColors.surfaceBg,
+      body: Column(
+        children: [
+          // Header thương hiệu Trường Đại học Trà Vinh
+          const TvuHeader(
+            portalSubtitle: 'Cổng Đăng Nhập Hệ Thống Quản Lý Cơ Sở Vật Chất',
+          ),
+
+          // Thân trang có thể cuộn kèm Footer ở cuối trang
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 440),
+                              child: Card(
+                                elevation: 6,
+                                shadowColor: TvuColors.navy.withValues(alpha: 0.14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                  side: BorderSide(color: TvuColors.navy.withValues(alpha: 0.12)),
+                                ),
+                                color: Colors.white,
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const TvuTriColorBar(height: 4),
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(26, 26, 26, 24),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                          Center(
+                                            child: Image.asset(
+                                              'assets/images/tvu_logo_banner.png',
+                                              height: 54,
+                                              fit: BoxFit.contain,
+                                              errorBuilder: (_, _, _) => const Icon(
+                                                Icons.school,
+                                                size: 64,
+                                                color: TvuColors.navy,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 18),
+                                          const TvuSectionHeader(
+                                            title: 'Đăng nhập hệ thống',
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            'Sử dụng tài khoản Quản trị viên, Kỹ thuật viên, Giảng viên hoặc Sinh viên TVU.',
+                                            style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+                                          ),
+                                          const SizedBox(height: 22),
+                                          TextField(
+                                            controller: _usernameController,
+                                            textInputAction: TextInputAction.next,
+                                            decoration: InputDecoration(
+                                              labelText: 'Mã SV / Email / Tên đăng nhập',
+                                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                              prefixIcon: const Icon(Icons.person_outline, color: TvuColors.navy),
+                                              filled: true,
+                                              fillColor: const Color(0xFFF8FAFC),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          TextField(
+                                            controller: _passwordController,
+                                            obscureText: _obscurePassword,
+                                            textInputAction: TextInputAction.done,
+                                            onSubmitted: (_) => _handleLogin(),
+                                            decoration: InputDecoration(
+                                              labelText: 'Mật khẩu',
+                                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                              prefixIcon: const Icon(Icons.lock_outline, color: TvuColors.navy),
+                                              suffixIcon: IconButton(
+                                                icon: Icon(
+                                                  _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                              ),
+                                              filled: true,
+                                              fillColor: const Color(0xFFF8FAFC),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 24),
+                                          SizedBox(
+                                            height: 48,
+                                            child: ElevatedButton.icon(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: TvuColors.navy,
+                                                foregroundColor: Colors.white,
+                                                elevation: 2,
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                              ),
+                                              onPressed: _isLoading ? null : _handleLogin,
+                                              icon: _isLoading
+                                                  ? const SizedBox(
+                                                      width: 18,
+                                                      height: 18,
+                                                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                                    )
+                                                  : const Icon(Icons.login_rounded, size: 20),
+                                              label: Text(
+                                                _isLoading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP',
+                                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 0.6),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                        onPressed: _isLoading ? null : _handleLogin,
-                        child: _isLoading
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text('ĐĂNG NHẬP', style: TextStyle(fontSize: 16)),
-                      ),
+
+                        // Footer chuẩn Trường Đại học Trà Vinh
+                        const TvuFooter(),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Server: ${ApiService.baseUrl}',
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

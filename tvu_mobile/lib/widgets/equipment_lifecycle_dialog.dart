@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 
 class EquipmentLifecycleDialog extends StatefulWidget {
@@ -7,6 +8,7 @@ class EquipmentLifecycleDialog extends StatefulWidget {
   final bool canEdit;
   final VoidCallback? onUpdated;
   final int? highlightEquipmentId;
+  final void Function(Map<String, dynamic> incident)? onIncidentTap;
 
   const EquipmentLifecycleDialog({
     super.key,
@@ -15,6 +17,7 @@ class EquipmentLifecycleDialog extends StatefulWidget {
     this.canEdit = true,
     this.onUpdated,
     this.highlightEquipmentId,
+    this.onIncidentTap,
   });
 
   @override
@@ -57,6 +60,7 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
   void _showAddEquipmentDialog() {
     final nameCtrl = TextEditingController();
     final codeCtrl = TextEditingController();
+    final locationCtrl = TextEditingController();
     final cycleCtrl = TextEditingController(text: '6');
     String selectedType = 'Máy lạnh';
     bool isSaving = false;
@@ -88,7 +92,22 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
                 const SizedBox(height: 10),
                 TextField(
                   controller: codeCtrl,
-                  decoration: const InputDecoration(labelText: 'Mã tài sản (tùy chọn)', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Mã thiết bị / Mã tài sản (để trống sẽ tự sinh)',
+                    hintText: 'VD: TVU-B21-102-ML03',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: locationCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Vị trí lắp đặt trong phòng',
+                    hintText: 'VD: Tường bên trái, Bàn máy số 06...',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -118,6 +137,7 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
                           'ten_thiet_bi': nameCtrl.text.trim(),
                           'loai_thiet_bi': selectedType,
                           'ma_tai_san': codeCtrl.text.trim().isNotEmpty ? codeCtrl.text.trim() : null,
+                          'vi_tri_lap_dat': locationCtrl.text.trim().isNotEmpty ? locationCtrl.text.trim() : null,
                           'chu_ky_bao_tri_thang': int.tryParse(cycleCtrl.text.trim()) ?? 6,
                         });
                         if (!ctx.mounted) return;
@@ -281,6 +301,114 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
     );
   }
 
+  void _showEquipmentQrDialog(Map<String, dynamic> eq) {
+    final qrCode = (eq['ma_qr_thiet_bi'] ?? eq['ma_tai_san'] ?? 'TVU-TB-${eq['ma_thiet_bi']}').toString();
+    final eqName = (eq['ten_thiet_bi'] ?? 'Thiết bị').toString();
+    final loc = (eq['vi_tri_lap_dat'] ?? '').toString();
+    final qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${Uri.encodeComponent(qrCode)}';
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.qr_code_2, color: Color(0xFF0D47A1)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'MÃ QR THIẾT BỊ',
+                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: Color(0xFF0D47A1)),
+              ),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF0D47A1), width: 1.5),
+                ),
+                child: Column(
+                  children: [
+                    Image.network(
+                      qrUrl,
+                      width: 200,
+                      height: 200,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const SizedBox(
+                        width: 200,
+                        height: 200,
+                        child: Center(child: Icon(Icons.qr_code, size: 72, color: Colors.grey)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3F2FD),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        qrCode,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          color: Color(0xFF0D47A1),
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      eqName,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                    ),
+                    Text(
+                      widget.roomName + (loc.isNotEmpty ? ' • $loc' : ''),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Dán mã QR này lên thiết bị để quét báo cáo sự cố trực tiếp hoặc tra cứu vòng đời thiết bị.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            icon: const Icon(Icons.open_in_new, size: 16),
+            label: const Text('Mở / Tải ảnh QR'),
+            onPressed: () async {
+              final uri = Uri.parse(qrUrl);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D47A1), foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Color _dueColor(String dueStatus) {
     if (dueStatus == 'Quá hạn') return Colors.red;
     if (dueStatus == 'Sắp đến hạn') return Colors.orange;
@@ -438,21 +566,55 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Wrap(
-                    spacing: 12,
+                    spacing: 10,
                     runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text('🏷️ Mã: ${eq['ma_tai_san'] ?? 'N/A'}', style: const TextStyle(fontSize: 12)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE3F2FD),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFF90CAF9)),
+                        ),
+                        child: Text(
+                          '🏷️ ${eq['ma_tai_san'] ?? 'N/A'}',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0D47A1)),
+                        ),
+                      ),
                       Text('⏳ Tuổi thọ: ${eq['tuoi_tho_thang'] ?? 0} tháng', style: const TextStyle(fontSize: 12)),
                       Text('🔧 Sửa chữa: ${eq['so_lan_sua_chua'] ?? 0} lần', style: const TextStyle(fontSize: 12)),
+                      if ((eq['so_lan_su_co'] ?? 0) > 0)
+                        Text('⚠️ Sự cố: ${eq['so_lan_su_co']} phiếu',
+                            style: TextStyle(fontSize: 12, color: Colors.deepOrange.shade700, fontWeight: FontWeight.w600)),
                       Text('📅 Bảo trì tiếp theo: ${eq['ngay_bao_tri_tiep_theo'] ?? 'Chưa đặt'}',
                           style: TextStyle(fontSize: 12, color: dueCol, fontWeight: FontWeight.w600)),
                     ],
                   ),
-                  if (widget.canEdit) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
+                  if ((eq['vi_tri_lap_dat'] ?? '').toString().isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      '📍 Vị trí: ${eq['vi_tri_lap_dat']}',
+                      style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF0D47A1),
+                          side: const BorderSide(color: Color(0xFF0D47A1)),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => _showEquipmentQrDialog(eq),
+                        icon: const Icon(Icons.qr_code_2, size: 15),
+                        label: const Text('Mã QR Thiết Bị', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                      ),
+                      if (widget.canEdit)
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: dueStatus == 'Quá hạn'
@@ -466,9 +628,8 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
                           icon: const Icon(Icons.add_task, size: 14),
                           label: const Text('Ghi nhận Bảo trì / Sửa chữa', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                         ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -538,13 +699,99 @@ class _EquipmentLifecycleDialogState extends State<EquipmentLifecycleDialog> wit
       itemCount: _incidents.length,
       itemBuilder: (ctx, i) {
         final inc = _incidents[i] as Map<String, dynamic>;
+        final status = (inc['trang_thai'] ?? '').toString();
+        final Color statusCol = status == 'Hoàn thành'
+            ? Colors.green.shade700
+            : (status == 'Đang xử lý' ? Colors.blue.shade700 : Colors.orange.shade800);
+        final bool clickable = widget.onIncidentTap != null;
+
         return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            leading: const Icon(Icons.warning_amber_rounded, color: Colors.deepOrange),
-            title: Text('${inc['ma_phieu_su_co']} - ${inc['trang_thai']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-            subtitle: Text('${inc['mo_ta_hu_hong']}\nNgày gửi: ${inc['ngay_gui_bao_cao'] ?? ''}'),
-            isThreeLine: true,
+          margin: const EdgeInsets.only(bottom: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: clickable ? statusCol.withValues(alpha: 0.35) : Colors.grey.shade200),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: clickable
+                ? () {
+                    Navigator.pop(context);
+                    widget.onIncidentTap!(inc);
+                  }
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: statusCol.withValues(alpha: 0.12),
+                    child: Icon(Icons.warning_amber_rounded, color: statusCol, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${inc['ma_phieu_su_co']}',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0D47A1)),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: statusCol.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                status,
+                                style: TextStyle(color: statusCol, fontSize: 11, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          (inc['mo_ta_hu_hong'] ?? '').toString(),
+                          style: const TextStyle(fontSize: 13, color: Colors.black87),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Ngày gửi: ${inc['ngay_gui_bao_cao'] ?? ''}',
+                              style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                            ),
+                            if (clickable)
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Đi tới phiếu',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF0D47A1),
+                                    ),
+                                  ),
+                                  SizedBox(width: 3),
+                                  Icon(Icons.arrow_forward_rounded, size: 14, color: Color(0xFF0D47A1)),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },

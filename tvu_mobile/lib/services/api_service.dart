@@ -200,11 +200,13 @@ class ApiService {
     }
   }
 
-  // 5. Gửi báo cáo sự cố mới (Hỗ trợ tối đa 5 ảnh chụp/chọn)
+  // 5. Gửi báo cáo sự cố mới (Hỗ trợ tối đa 5 ảnh chụp/chọn & gắn 1 hoặc nhiều mã thiết bị)
   Future<Map<String, dynamic>> createIncident({
     required int roomId,
     required int typeId,
     required String description,
+    int? equipmentId,
+    List<int>? equipmentIds,
     String? location,
     dynamic imageBytes,
     String? imageName,
@@ -212,8 +214,14 @@ class ApiService {
     List<String>? imagesNamesList,
   }) async {
     try {
+      final List<int> allEqIds = [
+        if (equipmentIds != null) ...equipmentIds,
+        if (equipmentId != null && (equipmentIds == null || !equipmentIds.contains(equipmentId))) equipmentId,
+      ];
       final Map<String, dynamic> map = {
         'ma_phong_hoc': roomId,
+        if (allEqIds.isNotEmpty) 'ma_thiet_bi': allEqIds.first,
+        if (allEqIds.isNotEmpty) 'ma_thiet_bi_list': allEqIds.join(','),
         'ma_loai_su_co': typeId,
         'mo_ta_hu_hong': description,
         'vi_tri_trong_phong': location ?? '',
@@ -669,7 +677,23 @@ class ApiService {
     }
   }
 
-  // 14i. Vòng đời & Bảo trì thiết bị theo phòng
+  // 14i. Vòng đời & Bảo trì thiết bị theo phòng / theo mã QR thiết bị
+  Future<Map<String, dynamic>> getEquipmentByQr(String code) async {
+    try {
+      final encoded = Uri.encodeComponent(code.trim());
+      final response = await _dio.get('/equipment/qr/$encoded');
+      if (response.data is Map<String, dynamic>) {
+        return response.data as Map<String, dynamic>;
+      }
+      return {'status': 'error', 'message': 'Phản hồi máy chủ không hợp lệ'};
+    } on DioException catch (e) {
+      final msg = (e.response?.data is Map) ? (e.response?.data['message']?.toString() ?? e.message) : e.message;
+      return {'status': 'error', 'message': msg ?? 'Không tìm thấy thiết bị'};
+    } catch (e) {
+      return {'status': 'error', 'message': 'Lỗi tra cứu thiết bị: $e'};
+    }
+  }
+
   Future<Map<String, dynamic>> getRoomEquipments(int roomId) async {
     try {
       final response = await _dio.get('/rooms/$roomId/equipments');

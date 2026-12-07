@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../widgets/qr_scanner_modal.dart';
+import '../widgets/tvu_chrome.dart';
 import '../widgets/user_profile_dialog.dart';
 import 'create_report_screen.dart';
 import 'login_screen.dart';
@@ -22,8 +23,9 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
   List<dynamic> _campuses = [];
   bool _isLoading = true;
 
-  // Phòng được quét từ mã QR để chuyển sang tab Báo Cáo
+  // Phòng & Thiết bị được quét từ mã QR để chuyển sang tab Báo Cáo
   Map<String, dynamic>? _scannedRoom;
+  Map<String, dynamic>? _scannedEquipment;
 
   // Bộ lọc trạng thái: 'all', 'Chờ tiếp nhận', 'Đã phân công', 'Đang xử lý', 'Hoàn thành'
   String _selectedFilter = 'all';
@@ -262,7 +264,7 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
     );
   }
 
-  // Mở Camera Quét Mã QR -> Tự động chuyển sang Báo Cáo Mới theo phòng vừa quét
+  // Mở Camera Quét Mã QR -> Hỗ trợ cả Quét QR Phòng (ra danh sách thiết bị) lẫn Quét thẳng QR Thiết Bị
   Future<void> _openQrScannerAndCreateReport() async {
     final rooms = await _api.getRooms();
     if (!mounted) return;
@@ -271,51 +273,67 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
       context: context,
       availableRooms: rooms,
       onScanned: (qrCode) async {
-        final clean = qrCode.replaceAll(RegExp(r'^(TVU-|B21\.|B21-)', caseSensitive: false), '').trim().toLowerCase();
-        Map<String, dynamic>? foundRoom = rooms.cast<Map<String, dynamic>?>().firstWhere(
-          (r) {
-            if (r == null) return false;
-            final qr = (r['ma_qr_dinh_danh'] ?? '').toString().toLowerCase();
-            final sp = (r['so_phong'] ?? '').toString().toLowerCase();
-            final spdd = (r['so_phong_day_du'] ?? '').toString().toLowerCase();
-            return qr == qrCode.toLowerCase() || sp == clean || spdd == clean || qr.contains(clean);
-          },
-          orElse: () => null,
+        final trimmed = qrCode.trim();
+        if (trimmed.isEmpty) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('🔍 Đang kiểm tra mã QR: $trimmed...'),
+            duration: const Duration(seconds: 1),
+          ),
         );
 
-        if (foundRoom == null) {
+        final checkRes = await _api.checkRoomQr(trimmed);
+        if (!mounted) return;
+
+        if (checkRes['status'] == 'inactive') {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('🔍 Đang kiểm tra mã QR: $qrCode...'),
-              duration: const Duration(seconds: 1),
+              content: Text(checkRes['message'] ?? 'Phòng học này đang tạm ngưng hoạt động!'),
+              backgroundColor: Colors.red,
             ),
           );
-          foundRoom = await _api.getRoomByQr(qrCode);
+          return;
         }
 
-        if (mounted) {
-          if (foundRoom != null) {
-            final roomName = foundRoom['so_phong_day_du'] ?? 'Phòng ${foundRoom['so_phong']}';
-            setState(() {
-              _scannedRoom = foundRoom;
-              _currentTabIndex = 1;
-            });
+        if (checkRes['status'] == 'success' && checkRes['data'] != null) {
+          final foundRoom = Map<String, dynamic>.from(checkRes['data'] as Map);
+          final foundEq = checkRes['equipment'] is Map
+              ? Map<String, dynamic>.from(checkRes['equipment'] as Map)
+              : null;
+          final roomName = foundRoom['so_phong_day_du'] ?? 'Phòng ${foundRoom['so_phong']}';
+
+          setState(() {
+            _scannedRoom = foundRoom;
+            _scannedEquipment = foundEq;
+            _currentTabIndex = 1;
+          });
+
+          if (foundEq != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('✅ Đã nhận diện: $roomName! Hãy nhập mô tả sự cố để gửi.'),
-                backgroundColor: Colors.green,
+                content: Text('✅ Đã quét thiết bị [${foundEq['ma_tai_san']}] ${foundEq['ten_thiet_bi']} ($roomName)!'),
+                backgroundColor: Colors.teal.shade700,
                 duration: const Duration(seconds: 3),
               ),
             );
           } else {
-            setState(() => _currentTabIndex = 1);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('⚠️ Mã QR "$qrCode" không khớp phòng nào. Vui lòng chọn từ danh sách.'),
-                backgroundColor: Colors.orange,
+                content: Text('✅ Đã nhận diện $roomName! Hãy quét mã QR từng thiết bị hoặc chọn thiết bị bên dưới.'),
+                backgroundColor: Colors.green,
+                duration: const Duration(seconds: 3),
               ),
             );
           }
+        } else {
+          setState(() => _currentTabIndex = 1);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(checkRes['message'] ?? '⚠️ Mã QR "$trimmed" không khớp phòng hoặc thiết bị nào.'),
+              backgroundColor: Colors.orange,
+            ),
+          );
         }
       },
     );
@@ -587,31 +605,22 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
     final userName = widget.user['ho_va_ten'] ?? 'Người dùng';
     final userRole = widget.user['vai_tro'] ?? 'Sinh viên';
     final userUnit = widget.user['lop_don_vi'] ?? 'TVU';
+    final bool isDesktop = MediaQuery.of(context).size.width >= 760;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
-      appBar: AppBar(
-        title: Text(
-          '$userRole TVU',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: const Color(0xFF0D47A1),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: CircleAvatar(
-              radius: 14,
-              backgroundColor: Colors.white24,
-              backgroundImage: (widget.user['avatar'] != null && widget.user['avatar'].toString().isNotEmpty)
-                  ? NetworkImage(widget.user['avatar'].toString())
-                  : null,
-              child: (widget.user['avatar'] == null || widget.user['avatar'].toString().isEmpty)
-                  ? const Icon(Icons.person, size: 18, color: Colors.white)
-                  : null,
-            ),
-            tooltip: 'Tài khoản & Đổi mật khẩu',
-            onPressed: () {
+      backgroundColor: TvuColors.surfaceBg,
+      body: Column(
+        children: [
+          TvuHeader(
+            portalSubtitle: 'Cổng $userRole • Quét QR & Báo Cáo Sự Cố Cơ Sở Vật Chất',
+            user: widget.user,
+            currentNavIndex: _currentTabIndex,
+            onNavSelected: (idx) => setState(() => _currentTabIndex = idx),
+            navItems: const [
+              TvuNavItem(label: 'Sự Cố Của Tôi', icon: Icons.assignment_outlined),
+              TvuNavItem(label: 'Báo Cáo Mới', icon: Icons.add_circle_outline),
+            ],
+            onProfileTap: () {
               showDialog(
                 context: context,
                 builder: (_) => UserProfileDialog(
@@ -620,15 +629,8 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
                 ),
               );
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadData,
-            tooltip: 'Làm mới dữ liệu',
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
+            onRefresh: _loadData,
+            onLogout: () async {
               final nav = Navigator.of(context);
               await _api.logout();
               if (!mounted) return;
@@ -636,38 +638,64 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
               );
             },
-            tooltip: 'Đăng xuất',
+          ),
+          Expanded(
+            child: _currentTabIndex == 0
+                ? _buildHomeScreen(userName, userRole, userUnit)
+                : CreateReportScreen(
+                    user: widget.user,
+                    initialRoom: _scannedRoom,
+                    initialEquipment: _scannedEquipment,
+                    onReportCreated: () {
+                      _loadData();
+                      setState(() {
+                        _scannedRoom = null;
+                        _scannedEquipment = null;
+                        _currentTabIndex = 0;
+                      });
+                    },
+                  ),
           ),
         ],
       ),
-      body: _currentTabIndex == 0
-          ? _buildHomeScreen(userName, userRole, userUnit)
-          : CreateReportScreen(
-              user: widget.user,
-              initialRoom: _scannedRoom,
-              onReportCreated: () {
-                _loadData();
-                setState(() {
-                  _scannedRoom = null;
-                  _currentTabIndex = 0;
-                });
-              },
+
+      // NÚT QUÉT MÃ QR NHANH: Góc dưới bên phải trên Web/Desktop (chỉ hiện ở tab Sự Cố Của Tôi), giữa BottomAppBar trên Mobile
+      floatingActionButton: isDesktop
+          ? (_currentTabIndex == 0
+              ? FloatingActionButton.extended(
+                  backgroundColor: TvuColors.navy,
+                  foregroundColor: Colors.white,
+                  elevation: 6,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: TvuColors.yellow, width: 1.5),
+                  ),
+                  tooltip: 'Quét Mã QR Phòng / Thiết Bị Nhanh',
+                  onPressed: _openQrScannerAndCreateReport,
+                  icon: const Icon(Icons.qr_code_scanner, color: TvuColors.yellow, size: 22),
+                  label: const Text(
+                    'Quét Mã QR Nhanh',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                  ),
+                )
+              : null)
+          : FloatingActionButton(
+              backgroundColor: TvuColors.navy,
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shape: const CircleBorder(),
+              tooltip: 'Quét Mã QR & Báo Cáo Sự Cố',
+              onPressed: _openQrScannerAndCreateReport,
+              child: const Icon(Icons.qr_code_scanner, size: 30),
             ),
+      floatingActionButtonLocation: isDesktop
+          ? FloatingActionButtonLocation.endFloat
+          : FloatingActionButtonLocation.centerDocked,
 
-      // NÚT QUÉT MÃ QR NẰM Ở GIỮA CUỐI MÀN HÌNH - MỞ CAMERA QUÉT TRỰC TIẾP
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF0D47A1),
-        foregroundColor: Colors.white,
-        elevation: 4,
-        shape: const CircleBorder(),
-        tooltip: 'Quét Mã QR & Báo Cáo Sự Cố',
-        onPressed: _openQrScannerAndCreateReport,
-        child: const Icon(Icons.qr_code_scanner, size: 30),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-
-      // THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CÓ RÃNH KHOÉT
-      bottomNavigationBar: BottomAppBar(
+      // THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CÓ RÃNH KHOÉT (chỉ hiện trên Mobile)
+      bottomNavigationBar: isDesktop
+          ? null
+          : BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8.0,
         color: Colors.white,
@@ -780,13 +808,14 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
 
             const SizedBox(height: 16),
 
-            // TIÊU ĐỀ & BỘ LỌC TRẠNG THÁI
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Sự cố đã báo cáo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Text('${filteredList.length}/${_incidents.length} phiếu', style: TextStyle(color: Colors.grey[600], fontSize: 12.5, fontWeight: FontWeight.w600)),
-              ],
+            // TIÊU ĐỀ 3 MÀU TVU & BỘ LỌC TRẠNG THÁI
+            TvuSectionHeader(
+              title: 'Sự cố đã báo cáo',
+              padding: const EdgeInsets.only(bottom: 4),
+              trailing: Text(
+                '${filteredList.length}/${_incidents.length} phiếu',
+                style: TextStyle(color: Colors.grey[600], fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
             ),
             const SizedBox(height: 8),
 
@@ -1022,6 +1051,46 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
                             ],
                           ),
 
+                          // Badge danh sách mã thiết bị cụ thể (hỗ trợ hiển thị 1 hoặc nhiều thiết bị)
+                          Builder(builder: (_) {
+                            final List<dynamic> eqList = (item['thiet_bi_list'] is List && (item['thiet_bi_list'] as List).isNotEmpty)
+                                ? (item['thiet_bi_list'] as List)
+                                : (item['thiet_bi_info'] is Map ? [item['thiet_bi_info']] : []);
+                            if (eqList.isEmpty) return const SizedBox.shrink();
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: eqList.map((tb) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.teal.shade50,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(color: Colors.teal.shade200),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.qr_code_2, size: 14, color: Colors.teal.shade800),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          '[${tb['ma_tai_san']}] ${tb['ten_thiet_bi']}',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.teal.shade900,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            );
+                          }),
+
                           // Ảnh chụp hiện trường nếu có (hỗ trợ hiển thị nhiều ảnh)
                           if (imagesList.isNotEmpty) ...[
                             const SizedBox(height: 8),
@@ -1123,6 +1192,11 @@ class _TeacherStudentScreenState extends State<TeacherStudentScreen> {
                   );
                 },
               ),
+            const SizedBox(height: 28),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: const TvuFooter(),
+            ),
           ],
         ),
       ),

@@ -34,15 +34,58 @@ class IncidentController extends Controller
         ], 200);
     }
 
-    // API Quét mã QR: Nhận chuỗi QR -> Trả về dữ liệu phòng và số lượng thiết bị
+    // API Quét mã QR: Hỗ trợ cả Mã QR Phòng học (trả về phòng + danh sách từng thiết bị có mã)
+    // lẫn Mã QR của từng Thiết bị cụ thể (trả về scan_type = 'equipment', equipment + room)
     public function getRoomInfo($qr_code)
     {
+        EquipmentController::ensureEquipmentSchema();
         $qr_code = trim($qr_code);
-        $room = PhongHoc::where('ma_qr_dinh_danh', $qr_code)->first();
+
+        // 1. Kiểm tra trước xem mã QR vừa quét có phải là Mã của 1 Thiết bị cụ thể không
+        $matchedEquipment = DB::table('THIET_BI')
+            ->whereRaw('LOWER(ma_qr_thiet_bi) = ?', [strtolower($qr_code)])
+            ->orWhereRaw('LOWER(ma_tai_san) = ?', [strtolower($qr_code)])
+            ->first();
+
+        if ($matchedEquipment) {
+            $room = PhongHoc::with('dayNha.khuonVien')->find($matchedEquipment->ma_phong_hoc);
+            if (!$room) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Không tìm thấy phòng học chứa thiết bị này.'
+                ], 404);
+            }
+            if ($room->dang_su_dung != 1) {
+                return response()->json([
+                    'status'  => 'inactive',
+                    'message' => "Phòng {$room->so_phong_day_du} hiện đang tạm ngưng hoạt động. Không thể báo cáo sự cố!",
+                    'data'    => $room,
+                ], 403);
+            }
+
+            $allEq = DB::table('THIET_BI')
+                ->where('ma_phong_hoc', $room->ma_phong_hoc)
+                ->orderBy('ma_tai_san', 'asc')
+                ->get()
+                ->map(fn ($e) => EquipmentController::formatEquipmentDetail($e))
+                ->values();
+
+            return response()->json([
+                'status'     => 'success',
+                'scan_type'  => 'equipment',
+                'data'       => $room,
+                'equipment'  => EquipmentController::formatEquipmentDetail($matchedEquipment),
+                'equipments' => $allEq,
+            ], 200);
+        }
+
+        // 2. Nếu không phải mã thiết bị -> tìm theo Mã QR Phòng học
+        $room = PhongHoc::with('dayNha.khuonVien')->where('ma_qr_dinh_danh', $qr_code)->first();
 
         if (!$room) {
             $clean = preg_replace('/^(TVU-|B21\.|B21-)/i', '', $qr_code);
-            $room = PhongHoc::where('so_phong', $clean)
+            $room = PhongHoc::with('dayNha.khuonVien')
+                ->where('so_phong', $clean)
                 ->orWhere('so_phong', $qr_code)
                 ->orWhere('ma_qr_dinh_danh', 'like', "%{$clean}%")
                 ->first();
@@ -51,7 +94,7 @@ class IncidentController extends Controller
         if (!$room) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Không tìm thấy phòng học tương ứng với mã QR này.'
+                'message' => 'Không tìm thấy phòng học hoặc thiết bị tương ứng với mã QR này.'
             ], 404);
         }
 
@@ -64,17 +107,31 @@ class IncidentController extends Controller
             ], 403);
         }
 
+        // Đảm bảo các thiết bị thuộc phòng đều có mã định danh & QR riêng
+        EquipmentController::ensureIndividualEquipmentsForRoom($room);
+        $allEq = DB::table('THIET_BI')
+            ->where('ma_phong_hoc', $room->ma_phong_hoc)
+            ->orderBy('ma_tai_san', 'asc')
+            ->get()
+            ->map(fn ($e) => EquipmentController::formatEquipmentDetail($e))
+            ->values();
+
         return response()->json([
-            'status' => 'success',
-            'data'   => $room
+            'status'     => 'success',
+            'scan_type'  => 'room',
+            'data'       => $room,
+            'equipment'  => null,
+            'equipments' => $allEq,
         ], 200);
     }
 
-    // API Tạo mới báo cáo sự cố từ Mobile (hỗ trợ tối đa 5 hình ảnh)
+    // API Tạo mới báo cáo sự cố từ Mobile (hỗ trợ tối đa 5 hình ảnh & gắn mã thiết bị cụ thể)
     public function store(Request $request)
     {
+        EquipmentController::ensureEquipmentSchema();
         $request->validate([
             'ma_phong_hoc'       => 'required|integer',
+            'ma_thiet_bi'        => 'nullable|integer',
             'ma_loai_su_co'      => 'required|integer',
             'mo_ta_hu_hong'      => 'required|string',
             'vi_tri_trong_phong' => 'nullable|string',
@@ -95,22 +152,72 @@ class IncidentController extends Controller
             ], 403);
         }
 
+        // Thu thập danh sách thiết bị được chọn (hỗ trợ chọn 1 hoặc nhiều thiết bị)
+        $equipmentIds = [];
+        $rawList = $request->input('ma_thiet_bi_list');
+        if (is_array($rawList)) {
+            foreach ($rawList as $v) {
+                if (is_numeric($v) && (int) $v > 0) $equipmentIds[] = (int) $v;
+            }
+        } elseif (is_string($rawList) && trim($rawList) !== '') {
+            $decoded = json_decode($rawList, true);
+            $parts = is_array($decoded) ? $decoded : explode(',', $rawList);
+            foreach ($parts as $v) {
+                $v = trim((string) $v);
+                if (is_numeric($v) && (int) $v > 0) $equipmentIds[] = (int) $v;
+            }
+        }
+        $singleId = $request->input('ma_thiet_bi');
+        if (!empty($singleId) && is_numeric($singleId) && (int) $singleId > 0) {
+            $equipmentIds[] = (int) $singleId;
+        }
+        $equipmentIds = array_values(array_unique($equipmentIds));
+
+        $equipments = !empty($equipmentIds)
+            ? DB::table('THIET_BI')->whereIn('ma_thiet_bi', $equipmentIds)->get()
+            : collect();
+        $validIds = $equipments->pluck('ma_thiet_bi')->map(fn ($id) => (int) $id)->values()->all();
+
         // Tạo mã phiếu tự động: SC-NămThángNgày-SốNgẫuNhiên
         $maPhieu = 'SC-' . date('Ymd') . '-' . rand(100, 999);
         $user = $request->user();
 
+        if ($equipments->count() === 1) {
+            $firstEq = $equipments->first();
+            $tieuDe = "Sự cố thiết bị [{$firstEq->ma_tai_san}] {$firstEq->ten_thiet_bi}";
+        } elseif ($equipments->count() > 1) {
+            $codes = $equipments->pluck('ma_tai_san')->filter()->implode(', ');
+            $tieuDe = "Sự cố {$equipments->count()} thiết bị: {$codes}";
+        } else {
+            $tieuDe = 'Sự cố tại phòng #' . $request->ma_phong_hoc;
+        }
+
+        $viTri = $request->vi_tri_trong_phong;
+        if (empty($viTri) && $equipments->isNotEmpty()) {
+            $viTri = $equipments->map(fn ($e) => "{$e->ten_thiet_bi} ({$e->ma_tai_san})")->implode(', ');
+        }
+
         $suCo = SuCo::create([
-            'ma_phieu_su_co'     => $maPhieu,
-            'tieu_de'            => 'Sự cố tại phòng #' . $request->ma_phong_hoc,
-            'mo_ta_hu_hong'      => $request->mo_ta_hu_hong,
-            'ma_phong_hoc'       => $request->ma_phong_hoc,
-            'ma_loai_su_co'      => $request->ma_loai_su_co,
-            'vi_tri_trong_phong' => $request->vi_tri_trong_phong,
-            'muc_do_uu_tien'     => 'Bình thường',
-            'trang_thai'         => 'Chờ tiếp nhận',
-            'nguoi_bao_cao_id'   => $user->ma_nguoi_dung,
-            'ngay_gui_bao_cao'   => now(),
+            'ma_phieu_su_co'        => $maPhieu,
+            'tieu_de'               => $tieuDe,
+            'mo_ta_hu_hong'         => $request->mo_ta_hu_hong,
+            'ma_phong_hoc'          => $request->ma_phong_hoc,
+            'ma_thiet_bi'           => !empty($validIds) ? $validIds[0] : null,
+            'danh_sach_ma_thiet_bi' => !empty($validIds) ? json_encode($validIds) : null,
+            'ma_loai_su_co'         => $request->ma_loai_su_co,
+            'vi_tri_trong_phong'    => $viTri,
+            'muc_do_uu_tien'        => 'Bình thường',
+            'trang_thai'            => 'Chờ tiếp nhận',
+            'nguoi_bao_cao_id'      => $user->ma_nguoi_dung,
+            'ngay_gui_bao_cao'      => now(),
         ]);
+
+        // Đánh dấu tất cả thiết bị gắn với sự cố cần kiểm tra/sửa chữa
+        if (!empty($validIds)) {
+            DB::table('THIET_BI')
+                ->whereIn('ma_thiet_bi', $validIds)
+                ->update(['trang_thai' => 'Cần bảo trì', 'updated_at' => now()]);
+        }
 
         // 1. Thu thập tất cả các file ảnh gửi lên (tối đa 5 ảnh)
         $filesToSave = [];
@@ -218,6 +325,21 @@ class IncidentController extends Controller
                 $item->phong_hoc = $item->phongHoc;
             }
 
+            // Gắn thông tin danh sách thiết bị (hỗ trợ 1 hoặc nhiều thiết bị trên cùng 1 phiếu)
+            $eqIds = $this->extractEquipmentIds($item);
+            $tbList = !empty($eqIds)
+                ? DB::table('THIET_BI')->whereIn('ma_thiet_bi', $eqIds)->get()->map(fn ($tb) => [
+                    'ma_thiet_bi'    => $tb->ma_thiet_bi,
+                    'ma_tai_san'     => $tb->ma_tai_san,
+                    'ma_qr_thiet_bi' => $tb->ma_qr_thiet_bi ?? $tb->ma_tai_san,
+                    'ten_thiet_bi'   => $tb->ten_thiet_bi,
+                    'loai_thiet_bi'  => $tb->loai_thiet_bi,
+                    'vi_tri_lap_dat' => $tb->vi_tri_lap_dat ?? '',
+                ])->values()->all()
+                : [];
+            $item->thiet_bi_list = $tbList;
+            $item->thiet_bi_info = !empty($tbList) ? $tbList[0] : null;
+
             // Lịch sử xử lý chi tiết (timeline)
             $item->lich_su_list = DB::table('lich_su_xu_ly')
                 ->leftJoin('nguoi_dung', 'lich_su_xu_ly.nguoi_thuc_hien_id', '=', 'nguoi_dung.ma_nguoi_dung')
@@ -319,14 +441,46 @@ class IncidentController extends Controller
         }
 
         // Ghi lịch sử chuyển trạng thái
+        $ghiChu = $request->input('ghi_chu', 'Cập nhật trạng thái phiếu.');
         DB::table('lich_su_xu_ly')->insert([
             'ma_su_co_id'         => $suCo->ma_su_co_id,
             'nguoi_thuc_hien_id'  => $request->user()->ma_nguoi_dung,
             'trang_thai_cu'       => $oldStatus,
             'trang_thai_moi'      => $newStatus,
-            'noi_dung_ghi_chu'    => $request->input('ghi_chu', 'Cập nhật trạng thái phiếu.'),
+            'noi_dung_ghi_chu'    => $ghiChu,
             'thoi_gian_cap_nhat'  => now(),
         ]);
+
+        // Nếu phiếu gắn với 1 hoặc nhiều thiết bị: tự động đồng bộ vào vòng đời từng thiết bị đó!
+        $linkedEqIds = $this->extractEquipmentIds($suCo);
+        if (!empty($linkedEqIds)) {
+            if ($newStatus == 'Đang xử lý') {
+                DB::table('THIET_BI')->whereIn('ma_thiet_bi', $linkedEqIds)->update([
+                    'trang_thai' => 'Đang sửa chữa',
+                    'updated_at' => now(),
+                ]);
+            } elseif ($newStatus == 'Hoàn thành') {
+                $actor = $request->user() ? $request->user()->ho_va_ten : 'Kỹ thuật viên';
+                $nowStr = now()->format('Y-m-d H:i:s');
+                foreach ($linkedEqIds as $eqId) {
+                    DB::table('LICH_SU_BAO_TRI')->insert([
+                        'ma_thiet_bi'     => $eqId,
+                        'loai_hoat_dong'  => 'Sửa chữa sự cố',
+                        'ngay_thuc_hien'  => $nowStr,
+                        'nguoi_thuc_hien' => $actor,
+                        'noi_dung'        => "[{$suCo->ma_phieu_su_co}] {$ghiChu}",
+                        'chi_phi'         => 0,
+                        'ket_qua'         => 'Hoạt động tốt',
+                        'created_at'      => now(),
+                        'updated_at'      => now(),
+                    ]);
+                }
+                DB::table('THIET_BI')->whereIn('ma_thiet_bi', $linkedEqIds)->update([
+                    'trang_thai' => 'Hoạt động tốt',
+                    'updated_at' => now(),
+                ]);
+            }
+        }
 
         return response()->json([
             'status'  => 'success',
@@ -384,6 +538,21 @@ class IncidentController extends Controller
             if (!$item->phong_hoc && $item->phongHoc) {
                 $item->phong_hoc = $item->phongHoc;
             }
+
+            // Gắn thông tin danh sách thiết bị (hỗ trợ 1 hoặc nhiều thiết bị trên cùng 1 phiếu)
+            $eqIds = $this->extractEquipmentIds($item);
+            $tbList = !empty($eqIds)
+                ? DB::table('THIET_BI')->whereIn('ma_thiet_bi', $eqIds)->get()->map(fn ($tb) => [
+                    'ma_thiet_bi'    => $tb->ma_thiet_bi,
+                    'ma_tai_san'     => $tb->ma_tai_san,
+                    'ma_qr_thiet_bi' => $tb->ma_qr_thiet_bi ?? $tb->ma_tai_san,
+                    'ten_thiet_bi'   => $tb->ten_thiet_bi,
+                    'loai_thiet_bi'  => $tb->loai_thiet_bi,
+                    'vi_tri_lap_dat' => $tb->vi_tri_lap_dat ?? '',
+                ])->values()->all()
+                : [];
+            $item->thiet_bi_list = $tbList;
+            $item->thiet_bi_info = !empty($tbList) ? $tbList[0] : null;
         }
 
         return response()->json([
@@ -455,6 +624,23 @@ class IncidentController extends Controller
                 'resolved'   => $resolved,
             ]
         ], 200);
+    }
+
+    protected function extractEquipmentIds($suCo): array
+    {
+        $ids = [];
+        if (!empty($suCo->danh_sach_ma_thiet_bi)) {
+            $decoded = json_decode((string) $suCo->danh_sach_ma_thiet_bi, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $v) {
+                    if (is_numeric($v) && (int) $v > 0) $ids[] = (int) $v;
+                }
+            }
+        }
+        if (!empty($suCo->ma_thiet_bi) && is_numeric($suCo->ma_thiet_bi)) {
+            $ids[] = (int) $suCo->ma_thiet_bi;
+        }
+        return array_values(array_unique($ids));
     }
 
     protected function formatImageUrl($url, $base)

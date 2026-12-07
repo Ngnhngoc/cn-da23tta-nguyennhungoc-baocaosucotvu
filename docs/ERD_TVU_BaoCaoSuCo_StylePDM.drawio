@@ -1,0 +1,224 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T01:30:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="pdm-monochrome-tvu" name="PDM - Phong cach PowerDesigner">
+    <mxGraphModel dx="1650" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== HÀNG 1: HẠ TẦNG & VÒNG ĐỜI THIẾT BỊ ==================== -->
+
+        <!-- 1. Khuôn viên -->
+        <mxCell id="t_kv" value="Khuôn viên" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="50" width="210" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_kv_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã khuôn viên&lt;/u&gt;&lt;br&gt;- Tên khuôn viên&lt;br&gt;- Mã viết tắt&lt;br&gt;- Địa chỉ&lt;br&gt;- Mô tả&lt;br&gt;- Đang sử dụng&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_kv">
+          <mxGeometry y="32" width="210" height="128" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Dãy nhà -->
+        <mxCell id="t_dn" value="Dãy nhà" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="50" width="210" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_dn_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã dãy nhà&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã khuôn viên&lt;/i&gt;&lt;br&gt;- Tên dãy nhà&lt;br&gt;- Mã tòa&lt;br&gt;- Tổng số tầng&lt;br&gt;- Đang sử dụng&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_dn">
+          <mxGeometry y="32" width="210" height="128" as="geometry" />
+        </mxCell>
+
+        <!-- 3. Phòng học -->
+        <mxCell id="t_ph" value="Phòng học" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="660" y="50" width="230" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ph_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã phòng học&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã dãy nhà&lt;/i&gt;&lt;br&gt;- Số phòng&lt;br&gt;- Loại phòng&lt;br&gt;- Tầng số&lt;br&gt;- Mã QR định danh&lt;br&gt;- Số máy lạnh, quạt, TV&lt;br&gt;- Số máy tính, bàn ghế&lt;br&gt;- Đang sử dụng&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_ph">
+          <mxGeometry y="32" width="230" height="198" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Thiết bị -->
+        <mxCell id="t_tb" value="Thiết bị" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="990" y="50" width="240" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tb_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã thiết bị&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã phòng học&lt;/i&gt;&lt;br&gt;- Mã tài sản&lt;br&gt;- Mã QR thiết bị&lt;br&gt;- Tên thiết bị&lt;br&gt;- Loại thiết bị&lt;br&gt;- Vị trí lắp đặt&lt;br&gt;- Ngày lắp đặt&lt;br&gt;- Hạn bảo hành&lt;br&gt;- Chu kỳ bảo trì (tháng)&lt;br&gt;- Ngày bảo trì gần nhất / tiếp theo&lt;br&gt;- Trạng thái&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_tb">
+          <mxGeometry y="32" width="240" height="228" as="geometry" />
+        </mxCell>
+
+        <!-- 5. Lịch sử bảo trì -->
+        <mxCell id="t_bt" value="Lịch sử bảo trì" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="50" width="230" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bt_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã bảo trì&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã thiết bị&lt;/i&gt;&lt;br&gt;- Loại hoạt động&lt;br&gt;- Ngày thực hiện&lt;br&gt;- Người thực hiện&lt;br&gt;- Nội dung&lt;br&gt;- Chi phí&lt;br&gt;- Kết quả&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_bt">
+          <mxGeometry y="32" width="230" height="168" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== HÀNG 2: NGƯỜI DÙNG, LOẠI SỰ CỐ, SỰ CỐ, ẢNH & NHẬT KÝ ==================== -->
+
+        <!-- 6. Loại sự cố -->
+        <mxCell id="t_lsc" value="Loại sự cố" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="210" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_lsc_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã loại sự cố&lt;/u&gt;&lt;br&gt;- Tên loại sự cố&lt;br&gt;- Biểu tượng&lt;br&gt;- Mô tả chi tiết&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_lsc">
+          <mxGeometry y="32" width="210" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- 7. Người dùng -->
+        <mxCell id="t_nd" value="Người dùng" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="530" width="220" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="t_nd_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã người dùng&lt;/u&gt;&lt;br&gt;- Tên đăng nhập&lt;br&gt;- Họ và tên&lt;br&gt;- Email TVU&lt;br&gt;- Số điện thoại&lt;br&gt;- Mật khẩu mã hóa&lt;br&gt;- Vai trò&lt;br&gt;- Lớp / Đơn vị&lt;br&gt;- Ảnh đại diện&lt;br&gt;- Đang hoạt động&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_nd">
+          <mxGeometry y="32" width="220" height="208" as="geometry" />
+        </mxCell>
+
+        <!-- 8. Sự cố (Trung tâm) -->
+        <mxCell id="t_sc" value="Sự cố" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="400" width="260" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sc_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã sự cố&lt;/u&gt;&lt;br&gt;- Mã phiếu sự cố&lt;br&gt;- Tiêu đề&lt;br&gt;- Mô tả hư hỏng&lt;br&gt;- &lt;i&gt;Mã phòng học&lt;/i&gt;&lt;br&gt;- &lt;i&gt;Mã thiết bị&lt;/i&gt;&lt;br&gt;- Danh sách mã thiết bị&lt;br&gt;- &lt;i&gt;Mã loại sự cố&lt;/i&gt;&lt;br&gt;- Vị trí trong phòng&lt;br&gt;- Mức độ ưu tiên&lt;br&gt;- Trạng thái&lt;br&gt;- &lt;i&gt;Người báo cáo&lt;/i&gt;&lt;br&gt;- &lt;i&gt;Kỹ thuật viên&lt;/i&gt;&lt;br&gt;- Ngày gửi / phân công / hoàn thành&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_sc">
+          <mxGeometry y="32" width="260" height="288" as="geometry" />
+        </mxCell>
+
+        <!-- 9. Hình ảnh sự cố -->
+        <mxCell id="t_ha" value="Hình ảnh sự cố" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="420" width="220" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ha_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã hình ảnh&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã sự cố&lt;/i&gt;&lt;br&gt;- Đường dẫn ảnh&lt;br&gt;- Loại hình ảnh&lt;br&gt;- Ngày chụp ảnh&lt;br&gt;- &lt;i&gt;Người chụp&lt;/i&gt;&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_ha">
+          <mxGeometry y="32" width="220" height="133" as="geometry" />
+        </mxCell>
+
+        <!-- 10. Lịch sử xử lý -->
+        <mxCell id="t_lsxl" value="Lịch sử xử lý" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="420" width="220" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="t_lsxl_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã lịch sử&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã sự cố&lt;/i&gt;&lt;br&gt;- &lt;i&gt;Người thực hiện&lt;/i&gt;&lt;br&gt;- Trạng thái cũ&lt;br&gt;- Trạng thái mới&lt;br&gt;- Nội dung ghi chú&lt;br&gt;- Thời gian cập nhật&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_lsxl">
+          <mxGeometry y="32" width="220" height="153" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== HÀNG 3: ĐÁNH GIÁ & THÔNG BÁO ==================== -->
+
+        <!-- 11. Đánh giá nghiệm thu -->
+        <mxCell id="t_dg" value="Đánh giá nghiệm thu" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="830" width="220" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="t_dg_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã đánh giá&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Mã sự cố&lt;/i&gt;&lt;br&gt;- &lt;i&gt;Người đánh giá&lt;/i&gt;&lt;br&gt;- Số sao hài lòng&lt;br&gt;- Ý kiến phản hồi&lt;br&gt;- Ngày đánh giá&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_dg">
+          <mxGeometry y="32" width="220" height="133" as="geometry" />
+        </mxCell>
+
+        <!-- 12. Thông báo -->
+        <mxCell id="t_tba" value="Thông báo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;startSize=32;fillColor=#FFFFFF;strokeColor=#222222;strokeWidth=1.2;fontColor=#111111;fontSize=12;collapsible=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="830" width="230" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tba_body" value="&lt;div style=&quot;line-height:1.45;text-align:left;&quot;&gt;- &lt;u&gt;Mã thông báo&lt;/u&gt;&lt;br&gt;- &lt;i&gt;Người nhận&lt;/i&gt;&lt;br&gt;- &lt;i&gt;Mã sự cố&lt;/i&gt;&lt;br&gt;- Tiêu đề&lt;br&gt;- Nội dung thông báo&lt;br&gt;- Đã đọc&lt;br&gt;- Ngày gửi&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fontColor=#111111;" vertex="1" parent="t_tba">
+          <mxGeometry y="32" width="230" height="153" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CÁC ĐƯỜNG QUAN HỆ ĐEN MẢNH VUÔNG GÓC (CHÂN VỊT 1-N) ==================== -->
+
+        <!-- Khuôn viên -> Dãy nhà -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_kv" target="t_dn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Dãy nhà -> Phòng học -->
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_dn" target="t_ph">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Phòng học -> Thiết bị -->
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_ph" target="t_tb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Thiết bị -> Lịch sử bảo trì -->
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_tb" target="t_bt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Phòng học -> Sự cố -->
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_ph" target="t_sc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Thiết bị -> Sự cố -->
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_tb" target="t_sc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110" y="360" />
+              <mxPoint x="850" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Loại sự cố -> Sự cố -->
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_lsc" target="t_sc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="405" />
+              <mxPoint x="450" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Người dùng -> Sự cố (Báo cáo & KTV) -->
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_nd" target="t_sc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="610" />
+              <mxPoint x="450" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Sự cố -> Hình ảnh sự cố -->
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_sc" target="t_ha">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Sự cố -> Lịch sử xử lý -->
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_sc" target="t_lsxl">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="650" />
+              <mxPoint x="1450" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Sự cố -> Đánh giá nghiệm thu -->
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_sc" target="t_dg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="770" />
+              <mxPoint x="550" y="770" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Sự cố -> Thông báo -->
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_sc" target="t_tba">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="770" />
+              <mxPoint x="945" y="770" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Người dùng -> Đánh giá nghiệm thu -->
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_nd" target="t_dg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="910" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Người dùng -> Thông báo -->
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#222222;strokeWidth=1.2;startArrow=none;endArrow=ERmany;endFill=0;" edge="1" parent="1" source="t_nd" target="t_tba">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="1060" />
+              <mxPoint x="945" y="1060" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -4,6 +4,7 @@ import '../services/api_service.dart';
 import '../widgets/user_profile_dialog.dart';
 import '../widgets/equipment_lifecycle_dialog.dart';
 import '../widgets/campus_building_manager_dialog.dart';
+import '../widgets/tvu_chrome.dart';
 import 'login_screen.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -2483,6 +2484,11 @@ class _AdminScreenState extends State<AdminScreen> {
                   return _buildRoomCard(r);
                 },
               ),
+            const SizedBox(height: 28),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: const TvuFooter(),
+            ),
           ],
         ),
       ),
@@ -2985,6 +2991,27 @@ class _AdminScreenState extends State<AdminScreen> {
                             roomId: roomId,
                             roomName: 'Phòng $soPhong',
                             canEdit: true,
+                            onIncidentTap: (inc) {
+                              final code = (inc['ma_phieu_su_co'] ?? '').toString().trim();
+                              if (code.isEmpty) return;
+                              _incidentSearchCtrl.text = code;
+                              setState(() {
+                                _currentAdminTab = 0;
+                                _selectedFilter = 'Tất cả';
+                                _incidentDateFilter = 'Tất cả';
+                                _customDateRange = null;
+                                _incidentCampusFilter = 'Tất cả';
+                                _incidentBuildingFilter = 'Tất cả';
+                                _incidentSearchQuery = code;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('🔎 Đang mở phiếu sự cố $code'),
+                                  backgroundColor: const Color(0xFF0D47A1),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            },
                           ),
                         );
                       }
@@ -3400,6 +3427,11 @@ class _AdminScreenState extends State<AdminScreen> {
                   );
                 },
               ),
+            const SizedBox(height: 28),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: const TvuFooter(),
+            ),
           ],
         ),
       ),
@@ -3974,6 +4006,11 @@ class _AdminScreenState extends State<AdminScreen> {
                   );
                 },
               ),
+            const SizedBox(height: 28),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: const TvuFooter(),
+            ),
           ],
         ),
       ),
@@ -4316,37 +4353,32 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   Widget build(BuildContext context) {
     final userName = widget.user['ho_va_ten'] ?? 'Quản Trị Viên';
+    final bool isDesktop = MediaQuery.of(context).size.width >= 760;
 
-    String appTitle;
+    String portalSubtitle;
     if (_currentAdminTab == 0) {
-      appTitle = 'Quản Trị Sự Cố TVU';
+      portalSubtitle = 'Cổng Quản Trị Viên • Quản Lý Sự Cố & Điều Phối';
     } else if (_currentAdminTab == 1) {
-      appTitle = 'Quản Lý Phòng & Thiết Bị';
+      portalSubtitle = 'Cổng Quản Trị Viên • Quản Lý Phòng, Khu & Thiết Bị';
     } else {
-      appTitle = 'Tài Khoản & KTV TVU';
+      portalSubtitle = 'Cổng Quản Trị Viên • Quản Lý Tài Khoản & KTV';
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
-      appBar: AppBar(
-        title: Text(appTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF0D47A1),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: CircleAvatar(
-              radius: 14,
-              backgroundColor: Colors.white24,
-              backgroundImage: (widget.user['avatar'] != null && widget.user['avatar'].toString().isNotEmpty)
-                  ? NetworkImage(widget.user['avatar'].toString())
-                  : null,
-              child: (widget.user['avatar'] == null || widget.user['avatar'].toString().isEmpty)
-                  ? const Icon(Icons.person, size: 18, color: Colors.white)
-                  : null,
-            ),
-            tooltip: 'Tài khoản & Đổi mật khẩu',
-            onPressed: () {
+      backgroundColor: TvuColors.surfaceBg,
+      body: Column(
+        children: [
+          TvuHeader(
+            portalSubtitle: portalSubtitle,
+            user: widget.user,
+            currentNavIndex: _currentAdminTab,
+            onNavSelected: (index) => setState(() => _currentAdminTab = index),
+            navItems: const [
+              TvuNavItem(label: 'Quản Lý Sự Cố', icon: Icons.assignment_outlined),
+              TvuNavItem(label: 'Phòng & Thiết Bị', icon: Icons.meeting_room_outlined),
+              TvuNavItem(label: 'Người Dùng & KTV', icon: Icons.people_outline),
+            ],
+            onProfileTap: () {
               showDialog(
                 context: context,
                 builder: (_) => UserProfileDialog(
@@ -4355,15 +4387,8 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               );
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadAllData,
-            tooltip: 'Làm mới',
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
+            onRefresh: _loadAllData,
+            onLogout: () async {
               final nav = Navigator.of(context);
               await _api.logout();
               if (!mounted) return;
@@ -4371,43 +4396,46 @@ class _AdminScreenState extends State<AdminScreen> {
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
               );
             },
-            tooltip: 'Đăng xuất',
+          ),
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : (_currentAdminTab == 0
+                    ? _buildIncidentsTab(userName)
+                    : (_currentAdminTab == 1 ? _buildRoomManagementTab() : _buildUserManagementTab())),
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : (_currentAdminTab == 0
-              ? _buildIncidentsTab(userName)
-              : (_currentAdminTab == 1 ? _buildRoomManagementTab() : _buildUserManagementTab())),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentAdminTab,
-        selectedItemColor: const Color(0xFF0D47A1),
-        unselectedItemColor: Colors.grey.shade600,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontSize: 11.5),
-        backgroundColor: Colors.white,
-        elevation: 8,
-        onTap: (index) {
-          setState(() {
-            _currentAdminTab = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment),
-            label: 'Quản Lý Sự Cố',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.meeting_room),
-            label: 'Phòng & Thiết Bị',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people),
-            label: 'Người Dùng & KTV',
-          ),
-        ],
-      ),
+      bottomNavigationBar: isDesktop
+          ? null
+          : BottomNavigationBar(
+              currentIndex: _currentAdminTab,
+              selectedItemColor: TvuColors.navy,
+              unselectedItemColor: Colors.grey.shade600,
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              unselectedLabelStyle: const TextStyle(fontSize: 11.5),
+              backgroundColor: Colors.white,
+              elevation: 8,
+              onTap: (index) {
+                setState(() {
+                  _currentAdminTab = index;
+                });
+              },
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.assignment),
+                  label: 'Quản Lý Sự Cố',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.meeting_room),
+                  label: 'Phòng & Thiết Bị',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.people),
+                  label: 'Người Dùng & KTV',
+                ),
+              ],
+            ),
     );
   }
 }

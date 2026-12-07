@@ -15,6 +15,8 @@ class SuCo extends Model
         'tieu_de',
         'mo_ta_hu_hong',
         'ma_phong_hoc',
+        'ma_thiet_bi',
+        'danh_sach_ma_thiet_bi',
         'ma_loai_su_co',
         'vi_tri_trong_phong',
         'muc_do_uu_tien',

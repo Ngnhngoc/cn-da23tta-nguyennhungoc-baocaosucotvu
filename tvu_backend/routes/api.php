@@ -67,8 +67,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/admin/users/{id}', [\App\Http\Controllers\AdminController::class, 'deleteUser']);
     Route::get('/admin/reports/equipment-print', [\App\Http\Controllers\AdminController::class, 'printEquipmentReport']);
 
-    // Vòng đời thiết bị, Lịch sử sửa chữa & Bảo trì định kỳ
+    // Vòng đời thiết bị, Quét QR từng thiết bị, Lịch sử sửa chữa & Bảo trì định kỳ
     Route::get('/rooms/{id}/equipments', [\App\Http\Controllers\EquipmentController::class, 'getRoomEquipments']);
+    Route::get('/equipment/qr/{code}', [\App\Http\Controllers\EquipmentController::class, 'getByQr']);
     Route::post('/equipments', [\App\Http\Controllers\EquipmentController::class, 'store']);
     Route::post('/equipments/{id}/maintenance', [\App\Http\Controllers\EquipmentController::class, 'addMaintenance']);
     Route::get('/equipments/maintenance-due', [\App\Http\Controllers\EquipmentController::class, 'getMaintenanceDue']);

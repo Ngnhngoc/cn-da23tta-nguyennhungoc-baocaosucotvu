@@ -384,6 +384,13 @@ class AdminController extends Controller
             'dang_su_dung'    => 1,
         ]);
 
+        // Tự động khởi tạo từng thiết bị có mã & QR riêng với ngày lắp đặt = đúng ngày tạo phòng
+        EquipmentController::ensureIndividualEquipmentsForRoom(
+            $room,
+            \Carbon\Carbon::now()->format('Y-m-d'),
+            $request->user() ? $request->user()->ho_va_ten : 'Quản trị viên'
+        );
+
         $room->load('dayNha.khuonVien');
         $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={$qrCode}";
 

@@ -1,0 +1,221 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="cdm-powerdesigner-tvu" name="CDM - He Thong Bao Cao Su Co TVU (PowerDesigner Style)">
+    <mxGraphModel dx="5004" dy="2304" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e_kv" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;KHUON_VIEN&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_khuon_vien&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ten_khuon_vien&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (250)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_viet_tat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;dia_chi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (500)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;mo_ta&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (1000)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;dang_su_dung&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Boolean&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_KHUON_VIEN &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="145" width="280" x="150" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dn" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;DAY_NHA&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_day_nha&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ten_day_nha&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (250)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_toa&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;tong_so_tang&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;dang_su_dung&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Boolean&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_DAY_NHA &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="280" x="130" y="901" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ph" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;PHONG_HOC&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_phong_hoc&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_phong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;loai_phong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;tang_so&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_qr_dinh_danh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_may_lanh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_quat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_tivi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_may_tinh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_ban_sinh_vien&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;dang_su_dung&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Boolean&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_PHONG_HOC &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="225" width="300" x="580" y="886" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tb" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;THIET_BI&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_thiet_bi&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_tai_san&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_qr_thiet_bi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ten_thiet_bi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (150)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;loai_thiet_bi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (80)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;vi_tri_lap_dat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (150)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_lap_dat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;han_bao_hanh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chu_ky_bao_tri_thang&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_bao_tri_gan_nhat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_bao_tri_tiep_theo&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trang_thai&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_THIET_BI &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="240" width="320" x="1080" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;LICH_SU_BAO_TRI&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_bao_tri&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;loai_hoat_dong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (80)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_thuc_hien&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;nguoi_thuc_hien&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (120)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;noi_dung&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Long text&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;chi_phi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Decimal (12,0)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ket_qua&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_LICH_SU_BAO_TRI &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="165" width="300" x="1600" y="826" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nd" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;NGUOI_DUNG&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_nguoi_dung&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ten_dang_nhap&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ho_va_ten&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (200)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;email_tvu&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (200)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_dien_thoai&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;mat_khau_ma_hoa&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (500)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;vai_tro&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;lop_hoac_don_vi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (200)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;avatar&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (500)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_tao&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;dang_hoat_dong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Boolean&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_NGUOI_DUNG &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="225" width="310" x="395" y="356" as="geometry" />
+        </mxCell>
+        <mxCell id="e_tba" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;THONG_BAO&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_thong_bao&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;tieu_de&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (250)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;noi_dung_thong_bao&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (2000)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;da_doc&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Boolean&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_gui&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_THONG_BAO &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="310" x="395" y="82.5" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ha" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;HINH_ANH_SU_CO&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_hinh_anh&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;duong_dan_anh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (500)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;loai_hinh_anh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_chup_anh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_HINH_ANH_SU_CO &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="300" x="965" y="302" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lsc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;LOAI_SU_CO&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_loai_su_co&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ten_loai_su_co&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (200)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;bieu_tuong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;mo_ta_chi_tiet&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (1000)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_LOAI_SU_CO &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="300" x="1477.5" y="187" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lsxl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;LICH_SU_XU_LY&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_lich_su&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trang_thai_cu&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trang_thai_moi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;noi_dung_ghi_chu&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (2000)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;thoi_gian_cap_nhat&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_LICH_SU_XU_LY &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="310" x="110" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;SU_CO&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_su_co_id&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ma_phieu_su_co&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (100)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;tieu_de&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (300)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;mo_ta_hu_hong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (2000)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;vi_tri_trong_phong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (250)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;muc_do_uu_tien&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;trang_thai&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (50)&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_gui_bao_cao&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_phan_cong&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_hoan_thanh&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_dong_phieu&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_SU_CO &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="225" width="320" x="1390" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E0F2FE;gradientColor=#BAE6FD;strokeColor=#0284C7;strokeWidth=1.2;align=center;verticalAlign=top;spacing=4;fontColor=#0F172A;fontSize=11;" value="&lt;b&gt;DANH_GIA_NGHIEM_THU&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;table style=&quot;width:100%;font-size:10px;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;u&gt;ma_danh_gia&lt;/u&gt;&lt;/td&gt;&lt;td&gt;&amp;lt;pi&amp;gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;so_sao_hai_long&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Integer&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;y_kien_phan_hoi&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Variable multibyte (2000)&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;ngay_danh_gia&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Date &amp;amp; Time&lt;/td&gt;&lt;td&gt;&amp;lt;M&amp;gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;hr size=&quot;1&quot; color=&quot;#38BDF8&quot;/&gt;&lt;div style=&quot;text-align:left;font-size:10px;&quot;&gt;PK_DANH_GIA_NGHIEM_THU &amp;lt;pi&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="310" x="955" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="r_thuoc_ve" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="thuoc_ve" vertex="1">
+          <mxGeometry height="36" width="100" x="150" y="1075" as="geometry" />
+        </mxCell>
+        <mxCell id="r_chua_phong" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="chua_phong" vertex="1">
+          <mxGeometry height="36" width="110" x="395" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="r_chua_tb" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="chua_thiet_bi" vertex="1">
+          <mxGeometry height="36" width="115" x="910" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="r_bao_tri" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="co_lich_su_bao_tri" vertex="1">
+          <mxGeometry height="36" width="125" x="1445" y="995" as="geometry" />
+        </mxCell>
+        <mxCell id="r_nhan_tb" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="nhan_thong_bao" vertex="1">
+          <mxGeometry height="36" width="130" x="480" y="266" as="geometry" />
+        </mxCell>
+        <mxCell id="r_chup_anh" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="chup_anh" vertex="1">
+          <mxGeometry height="36" width="100" x="790" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="r_co_anh" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="co_hinh_anh" vertex="1">
+          <mxGeometry height="36" width="110" x="1320" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="r_thuoc_loai" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="thuoc_loai" vertex="1">
+          <mxGeometry height="36" width="105" x="1575" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="r_phan_cong" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="phan_cong_cho" vertex="1">
+          <mxGeometry height="36" width="125" x="960" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="r_bao_cao" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="bao_cao" vertex="1">
+          <mxGeometry height="36" width="105" x="960" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="r_cap_nhat" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="cap_nhat" vertex="1">
+          <mxGeometry height="36" width="100" x="480" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="r_co_ls" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="co_lich_su" vertex="1">
+          <mxGeometry height="36" width="105" x="760" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="r_xay_ra" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="xay_ra_tai" vertex="1">
+          <mxGeometry height="36" width="105" x="960" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="r_lien_quan_tb" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="lien_quan_thiet_bi" vertex="1">
+          <mxGeometry height="36" width="130" x="1210" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="r_nghiem_thu" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="duoc_nghiem_thu" vertex="1">
+          <mxGeometry height="36" width="130" x="1480" y="1265" as="geometry" />
+        </mxCell>
+        <mxCell id="r_danh_gia" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="danh_gia" vertex="1">
+          <mxGeometry height="36" width="100" x="680" y="1265" as="geometry" />
+        </mxCell>
+        <mxCell id="r_lq_sc" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#EDE9FE;gradientColor=#C4B5FD;strokeColor=#6366F1;strokeWidth=1.1;fontSize=11;fontColor=#1E1B4B;" value="lien_quan_su_co" vertex="1">
+          <mxGeometry height="36" width="125" x="1850" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="l_kv_1" edge="1" parent="1" source="e_kv" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_thuoc_ve" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_kv_2" edge="1" parent="1" source="r_thuoc_ve" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_dn" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_dn_1" edge="1" parent="1" source="e_dn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_chua_phong" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_dn_2" edge="1" parent="1" source="r_chua_phong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_ph" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ph_tb1" edge="1" parent="1" source="e_ph" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_chua_tb" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ph_tb2" edge="1" parent="1" source="r_chua_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_tb" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_tb_bt1" edge="1" parent="1" source="e_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_bao_tri" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_tb_bt2" edge="1" parent="1" source="r_bao_tri" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_bt" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_nd_tb1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_nhan_tb" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_nd_tb2" edge="1" parent="1" source="r_nhan_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_tba" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_nd_ha1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_chup_anh" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_nd_ha2" edge="1" parent="1" source="r_chup_anh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_ha" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ha_sc1" edge="1" parent="1" source="e_ha" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_co_anh" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ha_sc2" edge="1" parent="1" source="r_co_anh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_lsc_1" edge="1" parent="1" source="e_lsc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_thuoc_loai" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_lsc_2" edge="1" parent="1" source="r_thuoc_loai" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_pc_1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_phan_cong" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_pc_2" edge="1" parent="1" source="r_phan_cong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="0,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_bc_1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_bao_cao" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_bc_2" edge="1" parent="1" source="r_bao_cao" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_cn_1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_cap_nhat" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_cn_2" edge="1" parent="1" source="r_cap_nhat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_lsxl" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ls_1" edge="1" parent="1" source="e_lsxl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_co_ls" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ls_2" edge="1" parent="1" source="r_co_ls" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_xr_1" edge="1" parent="1" source="e_ph" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_xay_ra" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_xr_2" edge="1" parent="1" source="r_xay_ra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="1,1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1012.5" y="780" />
+              <mxPoint x="1550" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ltb_1" edge="1" parent="1" source="e_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_lien_quan_tb" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ltb_2" edge="1" parent="1" source="r_lien_quan_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="0,n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_nt_1" edge="1" parent="1" source="e_sc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_nghiem_thu" value="0,n">
+          <mxGeometry relative="1" x="-0.0049" as="geometry">
+            <Array as="points">
+              <mxPoint x="1950" y="650" />
+              <mxPoint x="1950" y="1290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_nt_2" edge="1" parent="1" source="r_nghiem_thu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_dg" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_dg_1" edge="1" parent="1" source="e_nd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_danh_gia" value="0,n">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="1283" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_dg_2" edge="1" parent="1" source="r_danh_gia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_dg" value="1,1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_lqs_1" edge="1" parent="1" source="e_tba" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="r_lq_sc" value="0,1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1912.5" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_lqs_2" edge="1" parent="1" source="r_lq_sc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;endArrow=none;fontSize=10;labelBackgroundColor=#FFFFFF;" target="e_sc" value="0,n">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1902" y="580" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../widgets/equipment_lifecycle_dialog.dart';
+import '../widgets/tvu_chrome.dart';
 import '../widgets/user_profile_dialog.dart';
 import 'login_screen.dart';
 
@@ -995,6 +996,34 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
         onUpdated: () {
           _loadAllData();
         },
+        onIncidentTap: (inc) {
+          final code = (inc['ma_phieu_su_co'] ?? '').toString().trim();
+          if (code.isEmpty) return;
+          final bool existsInCurrentList = _incidents.any(
+            (e) => (e['ma_phieu_su_co'] ?? '').toString().trim().toLowerCase() == code.toLowerCase(),
+          );
+          _searchCtrl.text = code;
+          setState(() {
+            _currentTabIndex = 0;
+            _selectedStatus = 'Tất cả';
+            _campusFilter = 'Tất cả';
+            _buildingFilter = 'Tất cả';
+            _searchQuery = code;
+            if (!existsInCurrentList && _onlyAssignedToMe) {
+              _onlyAssignedToMe = false;
+            }
+          });
+          if (!existsInCurrentList) {
+            _loadIncidents();
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('🔎 Đang mở phiếu sự cố $code'),
+              backgroundColor: const Color(0xFF1B5E20),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        },
       ),
     );
   }
@@ -1163,17 +1192,23 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
 
           // 3. DANH SÁCH ƯU TIÊN THIẾT BỊ CẦN BẢO TRÌ ĐỊNH KỲ
           if (_maintenanceDue.isNotEmpty) ...[
-            Row(
-              children: [
-                Icon(Icons.notifications_active, size: 18, color: Colors.red.shade700),
-                const SizedBox(width: 6),
-                Text(
-                  'Cần bảo trì định kỳ (${_maintenanceDue.length} thiết bị)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.red.shade800),
+            TvuSectionHeader(
+              title: 'Cần bảo trì định kỳ',
+              padding: const EdgeInsets.only(bottom: 6),
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.red.shade200),
                 ),
-              ],
+                child: Text(
+                  '${_maintenanceDue.length} thiết bị',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.red.shade800),
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             SizedBox(
               height: 124,
               child: ListView.separated(
@@ -1442,16 +1477,15 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
           const SizedBox(height: 12),
 
           // 5. DANH SÁCH CÁC PHÒNG HỌC & THIẾT BỊ
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Danh sách Phòng & Thiết bị (${filteredRooms.length} phòng)',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1B5E20)),
-              ),
-            ],
+          TvuSectionHeader(
+            title: 'Danh sách Phòng & Thiết bị',
+            padding: const EdgeInsets.only(bottom: 6),
+            trailing: Text(
+              '${filteredRooms.length} phòng',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Colors.grey.shade700),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
 
           if (_isLoading)
             const Padding(
@@ -1602,6 +1636,11 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
                 ),
               );
             }),
+          const SizedBox(height: 24),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: const TvuFooter(),
+          ),
         ],
       ),
     );
@@ -1612,31 +1651,86 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
     final userName = widget.user['ho_va_ten'] ?? 'Kỹ thuật viên';
     final userUnit = widget.user['lop_don_vi'] ?? 'Tổ Kỹ Thuật TVU';
     final dueCount = _maintenanceDue.length;
+    final bool isDesktop = MediaQuery.of(context).size.width >= 760;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
-      appBar: AppBar(
-        title: Text(
-          _currentTabIndex == 0 ? 'Kỹ Thuật Viên TVU' : 'Thiết Bị & Bảo Trì Định Kỳ',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: const Color(0xFF1B5E20), // Xanh lá kỹ thuật
-        foregroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: CircleAvatar(
-              radius: 14,
-              backgroundColor: Colors.white24,
-              backgroundImage: (widget.user['avatar'] != null && widget.user['avatar'].toString().isNotEmpty)
-                  ? NetworkImage(widget.user['avatar'].toString())
-                  : null,
-              child: (widget.user['avatar'] == null || widget.user['avatar'].toString().isEmpty)
-                  ? const Icon(Icons.person, size: 18, color: Colors.white)
-                  : null,
+      backgroundColor: TvuColors.surfaceBg,
+      bottomNavigationBar: isDesktop
+          ? null
+          : BottomNavigationBar(
+              currentIndex: _currentTabIndex,
+              selectedItemColor: TvuColors.navy,
+              unselectedItemColor: Colors.grey.shade600,
+              backgroundColor: Colors.white,
+              type: BottomNavigationBarType.fixed,
+              onTap: (index) => setState(() => _currentTabIndex = index),
+              items: [
+                const BottomNavigationBarItem(
+                  icon: Icon(Icons.assignment_outlined),
+                  activeIcon: Icon(Icons.assignment),
+                  label: 'Báo Cáo Sự Cố',
+                ),
+                BottomNavigationBarItem(
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Icons.build_circle_outlined),
+                      if (dueCount > 0)
+                        Positioned(
+                          right: -6,
+                          top: -4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
+                            child: Text(
+                              '$dueCount',
+                              style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  activeIcon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Icons.build_circle),
+                      if (dueCount > 0)
+                        Positioned(
+                          right: -6,
+                          top: -4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
+                            child: Text(
+                              '$dueCount',
+                              style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  label: 'Thiết Bị & Bảo Trì',
+                ),
+              ],
             ),
-            tooltip: 'Tài khoản & Đổi mật khẩu',
-            onPressed: () {
+      body: Column(
+        children: [
+          TvuHeader(
+            portalSubtitle: _currentTabIndex == 0
+                ? 'Cổng Kỹ Thuật Viên • Tiếp Nhận & Xử Lý Sự Cố'
+                : 'Cổng Kỹ Thuật Viên • Thiết Bị Phòng & Bảo Trì Định Kỳ',
+            user: widget.user,
+            currentNavIndex: _currentTabIndex,
+            onNavSelected: (index) => setState(() => _currentTabIndex = index),
+            navItems: [
+              const TvuNavItem(label: 'Báo Cáo Sự Cố', icon: Icons.assignment_outlined),
+              TvuNavItem(
+                label: 'Thiết Bị & Bảo Trì',
+                icon: Icons.build_circle_outlined,
+                badgeCount: dueCount,
+              ),
+            ],
+            onProfileTap: () {
               showDialog(
                 context: context,
                 builder: (_) => UserProfileDialog(
@@ -1645,86 +1739,20 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
                 ),
               );
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadAllData,
-            tooltip: 'Làm mới',
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
+            onRefresh: _loadAllData,
+            onLogout: () async {
+              final nav = Navigator.of(context);
               await _api.logout();
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                );
-              }
+              if (!mounted) return;
+              nav.pushReplacement(
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
             },
-            tooltip: 'Đăng xuất',
           ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentTabIndex,
-        selectedItemColor: const Color(0xFF1B5E20),
-        unselectedItemColor: Colors.grey.shade600,
-        backgroundColor: Colors.white,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) => setState(() => _currentTabIndex = index),
-        items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined),
-            activeIcon: Icon(Icons.assignment),
-            label: 'Báo Cáo Sự Cố',
-          ),
-          BottomNavigationBarItem(
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.build_circle_outlined),
-                if (dueCount > 0)
-                  Positioned(
-                    right: -6,
-                    top: -4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
-                      child: Text(
-                        '$dueCount',
-                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            activeIcon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.build_circle),
-                if (dueCount > 0)
-                  Positioned(
-                    right: -6,
-                    top: -4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10)),
-                      child: Text(
-                        '$dueCount',
-                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            label: 'Thiết Bị & Bảo Trì',
-          ),
-        ],
-      ),
-      body: _currentTabIndex == 1
-          ? _buildMaintenanceTab()
-          : Column(
+          Expanded(
+            child: _currentTabIndex == 1
+                ? _buildMaintenanceTab()
+                : Column(
         children: [
           // Header KTV
           Container(
@@ -1945,8 +1973,17 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
                         onRefresh: _loadIncidents,
                         child: ListView.builder(
                           padding: const EdgeInsets.all(14),
-                          itemCount: _filteredIncidents.length,
+                          itemCount: _filteredIncidents.length + 1,
                           itemBuilder: (context, index) {
+                            if (index == _filteredIncidents.length) {
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: const TvuFooter(),
+                                ),
+                              );
+                            }
                             final item = _filteredIncidents[index];
                             final status = item['trang_thai'] ?? 'Chờ tiếp nhận';
                             final room = item['phongHoc'] ?? item['phong_hoc'];
@@ -2133,6 +2170,9 @@ class _TechnicianScreenState extends State<TechnicianScreen> {
                           },
                         ),
                       ),
+          ),
+        ],
+      ),
           ),
         ],
       ),

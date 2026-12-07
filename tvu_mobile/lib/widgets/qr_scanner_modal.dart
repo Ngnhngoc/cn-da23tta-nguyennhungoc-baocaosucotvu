@@ -7,11 +7,17 @@ import '../utils/qr_image_decoder.dart';
 class QrScannerModal extends StatefulWidget {
   final Function(String code) onScanned;
   final List<dynamic>? availableRooms;
+  final List<dynamic>? availableEquipments;
+  final String? title;
+  final String? subtitle;
 
   const QrScannerModal({
     super.key,
     required this.onScanned,
     this.availableRooms,
+    this.availableEquipments,
+    this.title,
+    this.subtitle,
   });
 
   /// Hàm tiện ích mở Scanner dưới dạng Dialog đẹp mắt
@@ -19,6 +25,9 @@ class QrScannerModal extends StatefulWidget {
     required BuildContext context,
     required Function(String code) onScanned,
     List<dynamic>? availableRooms,
+    List<dynamic>? availableEquipments,
+    String? title,
+    String? subtitle,
   }) {
     return showDialog(
       context: context,
@@ -26,6 +35,9 @@ class QrScannerModal extends StatefulWidget {
       builder: (ctx) => QrScannerModal(
         onScanned: onScanned,
         availableRooms: availableRooms,
+        availableEquipments: availableEquipments,
+        title: title,
+        subtitle: subtitle,
       ),
     );
   }
@@ -204,13 +216,13 @@ class _QrScannerModalState extends State<QrScannerModal>
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'QUÉT MÃ QR PHÒNG HỌC',
-                            style: TextStyle(
+                            widget.title ?? 'QUÉT MÃ QR PHÒNG / THIẾT BỊ',
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -218,8 +230,8 @@ class _QrScannerModalState extends State<QrScannerModal>
                             ),
                           ),
                           Text(
-                            'Đưa camera vào mã QR hoặc tải hình ảnh mã QR lên',
-                            style: TextStyle(
+                            widget.subtitle ?? 'Đưa camera vào mã QR hoặc tải hình ảnh mã QR lên',
+                            style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 11.5,
                             ),
@@ -558,6 +570,50 @@ class _QrScannerModalState extends State<QrScannerModal>
                       ),
                     ],
                     const SizedBox(height: 14),
+                    // Danh sách mã thiết bị của phòng (nếu đang quét mã thiết bị)
+                    if (widget.availableEquipments != null &&
+                        widget.availableEquipments!.isNotEmpty) ...[
+                      const Row(
+                        children: [
+                          Icon(Icons.devices_other, size: 15, color: Color(0xFF00695C)),
+                          SizedBox(width: 4),
+                          Text(
+                            'Hoặc bấm chọn nhanh mã thiết bị trong phòng:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF00695C),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: widget.availableEquipments!.take(8).map((eq) {
+                          final qr = (eq['ma_qr_thiet_bi'] ?? eq['ma_tai_san'] ?? '').toString();
+                          final name = (eq['ten_thiet_bi'] ?? qr).toString();
+                          return ActionChip(
+                            avatar: const Icon(Icons.qr_code_2, size: 15, color: Color(0xFF00695C)),
+                            label: Text(
+                              '$qr • $name',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF00695C),
+                              ),
+                            ),
+                            backgroundColor: Colors.teal.shade50,
+                            side: BorderSide(color: Colors.teal.shade200),
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                            onPressed: () => _selectCode(qr),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+
                     // Danh sách mã phòng mẫu TVU để test nhanh
                     if (widget.availableRooms != null &&
                         widget.availableRooms!.isNotEmpty) ...[
@@ -613,9 +669,13 @@ class _QrScannerModalState extends State<QrScannerModal>
                           child: TextField(
                             controller: _quickInputCtrl,
                             decoration: InputDecoration(
-                              labelText: 'Gõ số phòng (VD: B21.101)',
-                              hintText: 'B21.101 hoặc TVU-B21-101',
-                              prefixIcon: const Icon(Icons.meeting_room, size: 18),
+                              labelText: widget.availableEquipments != null
+                                  ? 'Gõ mã thiết bị (VD: TVU-B21-102-ML01)'
+                                  : 'Gõ mã phòng hoặc mã thiết bị',
+                              hintText: widget.availableEquipments != null
+                                  ? 'TVU-B21-102-ML01'
+                                  : 'B21.102 hoặc TVU-B21-102-ML01',
+                              prefixIcon: const Icon(Icons.qr_code, size: 18),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

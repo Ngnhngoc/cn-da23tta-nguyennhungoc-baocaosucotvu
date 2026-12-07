@@ -3,18 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../services/api_service.dart';
+import '../widgets/equipment_lifecycle_dialog.dart';
 import '../widgets/qr_scanner_modal.dart';
 
 class CreateReportScreen extends StatefulWidget {
   final Map<String, dynamic> user;
   final VoidCallback onReportCreated;
   final Map<String, dynamic>? initialRoom;
+  final Map<String, dynamic>? initialEquipment;
 
   const CreateReportScreen({
     super.key,
     required this.user,
     required this.onReportCreated,
     this.initialRoom,
+    this.initialEquipment,
   });
 
   @override
@@ -31,6 +34,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   int? _selectedRoomId;
   int? _selectedTypeId;
   Map<String, dynamic>? _selectedRoomData;
+  List<dynamic> _roomEquipments = [];
+  bool _isLoadingEquipments = false;
+  final List<Map<String, dynamic>> _selectedEquipments = [];
   final _roomInputCtrl = TextEditingController(text: 'B21.101');
   final _descCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
@@ -46,7 +52,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   void initState() {
     super.initState();
     if (widget.initialRoom != null) {
-      _applySelectedRoom(widget.initialRoom!);
+      _applySelectedRoom(widget.initialRoom!, preselectEquipment: widget.initialEquipment);
     }
     _loadInitialData();
   }
@@ -54,17 +60,142 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   @override
   void didUpdateWidget(covariant CreateReportScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialRoom != null && widget.initialRoom != oldWidget.initialRoom) {
-      setState(() {
-        _applySelectedRoom(widget.initialRoom!);
-      });
+    if ((widget.initialRoom != null && widget.initialRoom != oldWidget.initialRoom) ||
+        (widget.initialEquipment != null && widget.initialEquipment != oldWidget.initialEquipment)) {
+      if (widget.initialRoom != null) {
+        setState(() {
+          _applySelectedRoom(widget.initialRoom!, preselectEquipment: widget.initialEquipment);
+        });
+      }
     }
   }
 
-  void _applySelectedRoom(Map<String, dynamic> room) {
-    _selectedRoomId = room['ma_phong_hoc'];
+  void _applySelectedRoom(Map<String, dynamic> room, {Map<String, dynamic>? preselectEquipment, List<dynamic>? preloadedEquipments}) {
+    final newRoomId = int.tryParse((room['ma_phong_hoc'] ?? '').toString());
+    final bool isSameRoom = newRoomId != null && newRoomId == _selectedRoomId;
+    _selectedRoomId = newRoomId;
     _selectedRoomData = room;
     _roomInputCtrl.text = _formatRoomShort(room);
+
+    if (!isSameRoom) {
+      _selectedEquipments.clear();
+    }
+
+    if (preloadedEquipments != null) {
+      _roomEquipments = preloadedEquipments;
+      _isLoadingEquipments = false;
+      if (preselectEquipment != null) {
+        _toggleEquipment(preselectEquipment, forceSelect: true, updateState: false);
+      }
+    } else {
+      if (preselectEquipment != null) {
+        _toggleEquipment(preselectEquipment, forceSelect: true, updateState: false);
+      }
+      if (newRoomId != null) {
+        _loadRoomEquipments(newRoomId, preselectEquipment: preselectEquipment);
+      }
+    }
+  }
+
+  Future<void> _loadRoomEquipments(int roomId, {Map<String, dynamic>? preselectEquipment}) async {
+    if (mounted) {
+      setState(() {
+        _isLoadingEquipments = true;
+      });
+    }
+    final res = await _api.getRoomEquipments(roomId);
+    if (!mounted || _selectedRoomId != roomId) return;
+    final list = (res['status'] == 'success' && res['data'] is Map)
+        ? ((res['data']['equipments'] as List<dynamic>?) ?? [])
+        : <dynamic>[];
+    setState(() {
+      _roomEquipments = list;
+      _isLoadingEquipments = false;
+      if (preselectEquipment != null) {
+        final targetId = (preselectEquipment['ma_thiet_bi'] ?? '').toString();
+        final matched = list.cast<Map<String, dynamic>?>().firstWhere(
+          (e) => e != null && (e['ma_thiet_bi'] ?? '').toString() == targetId,
+          orElse: () => preselectEquipment,
+        );
+        if (matched != null) {
+          _toggleEquipment(matched, forceSelect: true, updateState: false);
+        }
+      } else {
+        // Loại bỏ những thiết bị không thuộc phòng hiện tại
+        final validIds = list.map((e) => (e['ma_thiet_bi'] ?? '').toString()).toSet();
+        _selectedEquipments.removeWhere((e) => !validIds.contains((e['ma_thiet_bi'] ?? '').toString()));
+      }
+    });
+  }
+
+  void _syncLocationFromSelectedEquipments() {
+    if (_selectedEquipments.isEmpty) {
+      return;
+    }
+    if (_selectedEquipments.length == 1) {
+      final eq = _selectedEquipments.first;
+      final code = (eq['ma_tai_san'] ?? eq['ma_qr_thiet_bi'] ?? '').toString();
+      final name = (eq['ten_thiet_bi'] ?? '').toString();
+      final loc = (eq['vi_tri_lap_dat'] ?? '').toString();
+      _locationCtrl.text = '$name ($code)${loc.isNotEmpty ? ' - $loc' : ''}';
+    } else {
+      _locationCtrl.text = _selectedEquipments
+          .map((eq) => '${eq['ten_thiet_bi']} (${eq['ma_tai_san'] ?? eq['ma_qr_thiet_bi'] ?? ''})')
+          .join(', ');
+    }
+  }
+
+  void _toggleEquipment(Map<String, dynamic> eq, {bool forceSelect = false, bool updateState = true}) {
+    void apply() {
+      final eqId = (eq['ma_thiet_bi'] ?? '').toString();
+      final existingIdx = _selectedEquipments.indexWhere((e) => (e['ma_thiet_bi'] ?? '').toString() == eqId);
+      if (existingIdx >= 0) {
+        if (!forceSelect) {
+          _selectedEquipments.removeAt(existingIdx);
+        }
+      } else {
+        _selectedEquipments.add(eq);
+      }
+
+      if (_selectedEquipments.isNotEmpty) {
+        _syncLocationFromSelectedEquipments();
+        // Tự động khớp loại sự cố theo thiết bị mới nhất vừa chọn
+        final eqType = (eq['loai_thiet_bi'] ?? '').toString().toLowerCase();
+        if (_types.isNotEmpty && eqType.isNotEmpty) {
+          for (final t in _types) {
+            final tName = (t['ten_loai_su_co'] ?? '').toString().toLowerCase();
+            if ((eqType.contains('máy lạnh') && (tName.contains('lạnh') || tName.contains('điện'))) ||
+                (eqType.contains('quạt') && (tName.contains('quạt') || tName.contains('điện'))) ||
+                (eqType.contains('tivi') && (tName.contains('chiếu') || tName.contains('âm thanh') || tName.contains('tivi') || tName.contains('điện'))) ||
+                (eqType.contains('máy tính') && (tName.contains('máy tính') || tName.contains('mạng') || tName.contains('thiết bị')))) {
+              _selectedTypeId = t['ma_loai_su_co'];
+              break;
+            }
+          }
+        }
+      } else {
+        _locationCtrl.clear();
+      }
+    }
+
+    if (updateState && mounted) {
+      setState(apply);
+    } else {
+      apply();
+    }
+  }
+
+  // Mở scanner chuyên biệt để quét mã QR của từng thiết bị trong phòng
+  void _openEquipmentQrScanner() {
+    QrScannerModal.show(
+      context: context,
+      title: 'QUÉT MÃ QR TỪNG THIẾT BỊ',
+      subtitle: 'Quét mã QR dán trên thiết bị hoặc tải ảnh mã QR thiết bị lên',
+      availableEquipments: _roomEquipments,
+      onScanned: (code) {
+        _handleQrScanned(code);
+      },
+    );
   }
 
   Future<void> _loadInitialData() async {
@@ -120,8 +251,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
 
       if (clean == soPhongFull || clean == soPhong || clean == qr || qr.endsWith(clean)) {
         setState(() {
-          _selectedRoomId = r['ma_phong_hoc'];
-          _selectedRoomData = r;
+          _applySelectedRoom(r as Map<String, dynamic>);
         });
         break;
       }
@@ -418,31 +548,26 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   }
 
   Future<void> _handleQrScanned(String qrCode) async {
-    final clean = qrCode.replaceAll(RegExp(r'^(TVU-|B21\.|B21-)', caseSensitive: false), '').trim().toLowerCase();
-    Map<String, dynamic>? room = _rooms.cast<Map<String, dynamic>?>().firstWhere(
-      (r) {
-        if (r == null) return false;
-        final qr = (r['ma_qr_dinh_danh'] ?? '').toString().toLowerCase();
-        final sp = (r['so_phong'] ?? '').toString().toLowerCase();
-        final spdd = (r['so_phong_day_du'] ?? '').toString().toLowerCase();
-        return qr == qrCode.toLowerCase() || sp == clean || spdd == clean || qr.contains(clean);
+    final trimmed = qrCode.trim();
+    if (trimmed.isEmpty) return;
+
+    // 1. Kiểm tra nhanh xem mã vừa quét có trùng ngay thiết bị đang nạp của phòng hiện tại không
+    final localEq = _roomEquipments.cast<Map<String, dynamic>?>().firstWhere(
+      (e) {
+        if (e == null) return false;
+        final eqQr = (e['ma_qr_thiet_bi'] ?? '').toString().toLowerCase();
+        final eqCode = (e['ma_tai_san'] ?? '').toString().toLowerCase();
+        return eqQr == trimmed.toLowerCase() || eqCode == trimmed.toLowerCase();
       },
       orElse: () => null,
     );
-
-    if (room != null) {
-      if (room['dang_su_dung'] == 0 || room['dang_su_dung'] == false) {
-        _showInactiveRoomAlert(room['so_phong_day_du'] ?? room['so_phong'] ?? qrCode);
-        return;
-      }
+    if (localEq != null) {
+      _toggleEquipment(localEq, forceSelect: true);
       if (mounted) {
-        setState(() {
-          _applySelectedRoom(room!);
-        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ Đã nhận diện: ${_formatRoom(room)}'),
-            backgroundColor: Colors.green,
+            content: Text('✅ Đã thêm thiết bị: [${localEq['ma_tai_san']}] ${localEq['ten_thiet_bi']} (đang chọn ${_selectedEquipments.length} thiết bị)'),
+            backgroundColor: Colors.teal.shade700,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -450,38 +575,59 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       return;
     }
 
+    // 2. Gọi API /room/{qr_code} (hỗ trợ cả Mã QR Phòng lẫn Mã QR Thiết bị bất kỳ)
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('🔍 Đang kiểm tra mã QR: $qrCode...'), duration: const Duration(seconds: 1)),
+      SnackBar(content: Text('🔍 Đang nhận diện mã QR: $trimmed...'), duration: const Duration(seconds: 1)),
     );
-    final checkRes = await _api.checkRoomQr(qrCode);
+    final checkRes = await _api.checkRoomQr(trimmed);
 
     if (!mounted) return;
 
     if (checkRes['status'] == 'inactive') {
-      _showInactiveRoomAlert(qrCode, message: checkRes['message']);
+      _showInactiveRoomAlert(trimmed, message: checkRes['message']);
       return;
     }
 
     if (checkRes['status'] == 'success' && checkRes['data'] != null) {
       final roomData = checkRes['data'] as Map<String, dynamic>;
       if (roomData['dang_su_dung'] == 0 || roomData['dang_su_dung'] == false) {
-        _showInactiveRoomAlert(roomData['so_phong_day_du'] ?? roomData['so_phong'] ?? qrCode);
+        _showInactiveRoomAlert(roomData['so_phong_day_du'] ?? roomData['so_phong'] ?? trimmed);
         return;
       }
+
+      final scanType = (checkRes['scan_type'] ?? 'room').toString();
+      final eqData = checkRes['equipment'] is Map ? Map<String, dynamic>.from(checkRes['equipment']) : null;
+      final eqList = checkRes['equipments'] is List ? (checkRes['equipments'] as List<dynamic>) : null;
+
       setState(() {
-        _applySelectedRoom(roomData);
+        _applySelectedRoom(
+          roomData,
+          preselectEquipment: eqData,
+          preloadedEquipments: eqList,
+        );
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('✅ Đã nhận diện: ${_formatRoom(roomData)}'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+
+      if (scanType == 'equipment' && eqData != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ Đã quét thiết bị [${eqData['ma_tai_san']}] ${eqData['ten_thiet_bi']} (${_formatRoom(roomData)})'),
+            backgroundColor: Colors.teal.shade700,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ Đã nhận diện ${_formatRoom(roomData)} (${eqList?.length ?? 0} thiết bị) — Hãy quét mã thiết bị hoặc chọn bên dưới!'),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(checkRes['message'] ?? '❌ Không tìm thấy phòng với mã QR: "$qrCode"!'),
+          content: Text(checkRes['message'] ?? '❌ Không tìm thấy phòng hoặc thiết bị với mã QR: "$trimmed"!'),
           backgroundColor: Colors.red,
         ),
       );
@@ -509,8 +655,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     }
 
     setState(() => _isSubmitting = true);
+    final selectedIds = _selectedEquipments
+        .map((e) => int.tryParse((e['ma_thiet_bi'] ?? '').toString()))
+        .whereType<int>()
+        .toList();
     final res = await _api.createIncident(
       roomId: _selectedRoomId!,
+      equipmentIds: selectedIds,
       typeId: _selectedTypeId ?? 1,
       description: desc,
       location: _locationCtrl.text.trim(),
@@ -534,6 +685,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         setState(() {
           _imagesBytes.clear();
           _imagesNames.clear();
+          _selectedEquipments.clear();
         });
         widget.onReportCreated();
       } else {
@@ -644,7 +796,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             ],
           ),
 
-          // Hiển thị thông tin phòng đã nhận diện
+          // Hiển thị thông tin phòng đã nhận diện & DANH SÁCH TỪNG THIẾT BỊ CÓ MÃ RIÊNG CỦA PHÒNG ĐÓ
           if (_selectedRoomData != null) ...[
             const SizedBox(height: 10),
             Container(
@@ -660,12 +812,215 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Đã chọn: ${_formatRoom(_selectedRoomData)} • Mã: ${_selectedRoomData!['ma_qr_dinh_danh']} • '
-                      'Trang bị: ${_selectedRoomData!['so_may_lanh']} máy lạnh, ${_selectedRoomData!['so_quat']} quạt, ${_selectedRoomData!['so_tivi']} TV'
-                      '${(int.tryParse('${_selectedRoomData!['so_may_tinh']}') ?? 0) > 0 ? ', ${_selectedRoomData!['so_may_tinh']} máy tính, ${_selectedRoomData!['so_ban_phim']} phím, ${_selectedRoomData!['so_cpu']} CPU' : ''}',
-                      style: TextStyle(fontSize: 12, color: Colors.blue.shade900, fontWeight: FontWeight.w600),
+                      'Đã chọn: ${_formatRoom(_selectedRoomData)} • Mã phòng: ${_selectedRoomData!['ma_qr_dinh_danh']}',
+                      style: TextStyle(fontSize: 12.5, color: Colors.blue.shade900, fontWeight: FontWeight.bold),
                     ),
                   ),
+                ],
+              ),
+            ),
+
+            // KHỐI THIẾT BỊ THUỘC PHÒNG (QUÉT QR TỪNG THIẾT BỊ HOẶC BẤM CHỌN)
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.teal.shade200, width: 1.2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.devices_other, color: Colors.teal.shade800, size: 19),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Thiết bị thuộc ${_formatRoom(_selectedRoomData)} (${_roomEquipments.length} mã):',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.teal.shade900,
+                          ),
+                        ),
+                      ),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.teal.shade700,
+                          foregroundColor: Colors.white,
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.qr_code_scanner, size: 15),
+                        label: const Text('Quét QR Thiết Bị', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        onPressed: _openEquipmentQrScanner,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Có thể bấm chọn hoặc quét mã QR nhiều thiết bị cùng lúc để báo cáo chung trong 1 phiếu sự cố:',
+                    style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 8),
+
+                  if (_isLoadingEquipments)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
+                    )
+                  else if (_roomEquipments.isEmpty)
+                    Text(
+                      'Phòng này chưa có mã thiết bị nào. Bạn vẫn có thể gửi báo cáo sự cố chung cho phòng.',
+                      style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.grey.shade600),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _roomEquipments.map((item) {
+                        final eq = item as Map<String, dynamic>;
+                        final eqId = (eq['ma_thiet_bi'] ?? '').toString();
+                        final isSelected = _selectedEquipments
+                            .any((e) => (e['ma_thiet_bi'] ?? '').toString() == eqId);
+                        final code = (eq['ma_tai_san'] ?? eq['ma_qr_thiet_bi'] ?? '').toString();
+                        final name = (eq['ten_thiet_bi'] ?? '').toString();
+
+                        return FilterChip(
+                          selected: isSelected,
+                          selectedColor: Colors.teal.shade700,
+                          backgroundColor: const Color(0xFFF8FAFC),
+                          checkmarkColor: Colors.white,
+                          showCheckmark: true,
+                          side: BorderSide(
+                            color: isSelected ? Colors.teal.shade800 : Colors.grey.shade300,
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                          label: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                code,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: isSelected ? const Color(0xFFFFD600) : const Color(0xFF0D47A1),
+                                ),
+                              ),
+                              Text(
+                                name,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isSelected ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ),
+                          onSelected: (_) {
+                            _toggleEquipment(eq);
+                          },
+                        );
+                      }).toList(),
+                    ),
+
+                  // Khung tóm tắt tất cả các thiết bị đang được chọn kèm nút Xem vòng đời & xóa từng cái
+                  if (_selectedEquipments.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.teal.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.teal.shade300),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.verified, color: Colors.teal.shade800, size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Đã chọn ${_selectedEquipments.length} thiết bị báo cáo sự cố:',
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Colors.teal.shade900),
+                                ),
+                              ),
+                              if (_selectedEquipments.length > 1)
+                                TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.red.shade700,
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _selectedEquipments.clear();
+                                      _locationCtrl.clear();
+                                    });
+                                  },
+                                  child: const Text('Bỏ chọn tất cả', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ..._selectedEquipments.map((eq) {
+                            final code = (eq['ma_tai_san'] ?? eq['ma_qr_thiet_bi'] ?? '').toString();
+                            final name = (eq['ten_thiet_bi'] ?? '').toString();
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.qr_code_2, size: 15, color: Color(0xFF0D47A1)),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      '[$code] $name',
+                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.teal.shade900),
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: const Color(0xFF0D47A1),
+                                      visualDensity: VisualDensity.compact,
+                                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                                    ),
+                                    icon: const Icon(Icons.history, size: 14),
+                                    label: const Text('Vòng đời', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                    onPressed: () {
+                                      if (_selectedRoomId == null) return;
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => EquipmentLifecycleDialog(
+                                          roomId: _selectedRoomId!,
+                                          roomName: _formatRoom(_selectedRoomData),
+                                          canEdit: false,
+                                          highlightEquipmentId: int.tryParse((eq['ma_thiet_bi'] ?? '').toString()),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: Icon(Icons.close, size: 16, color: Colors.red.shade600),
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    tooltip: 'Bỏ chọn thiết bị này',
+                                    onPressed: () => _toggleEquipment(eq),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

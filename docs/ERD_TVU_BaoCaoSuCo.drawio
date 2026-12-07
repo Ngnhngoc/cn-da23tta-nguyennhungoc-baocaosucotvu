@@ -1,0 +1,478 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T01:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="erd-tvu-suco" name="ERD - He Thong Bao Cao Su Co CSVC TVU">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TIÊU ĐỀ SƠ ĐỒ -->
+        <mxCell id="title_box" value="&lt;b style=&quot;font-size:18px;color:#0B3D91;&quot;&gt;SƠ ĐỒ THỰC THỂ LIÊN KẾT (ERD) — HỆ THỐNG BÁO CÁO SỰ CỐ CƠ SỞ VẬT CHẤT TVU&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#475569;&quot;&gt;CSDL: tvu_suco (MySQL 8.0) • Hỗ trợ Mã QR Phòng &amp; Mã QR Từng Thiết Bị • Theo dõi Vòng đời &amp; Bảo trì Định kỳ&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#0B3D91;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1360" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- CHÚ GIẢI -->
+        <mxCell id="legend_box" value="&lt;b&gt;CHÚ GIẢI:&lt;/b&gt; &lt;span style=&quot;color:#B45309;font-weight:bold;&quot;&gt;PK&lt;/span&gt; Khóa chính &amp;nbsp;|&amp;nbsp; &lt;span style=&quot;color:#0B3D91;font-weight:bold;&quot;&gt;FK&lt;/span&gt; Khóa ngoại &amp;nbsp;|&amp;nbsp; &lt;span style=&quot;color:#047857;font-weight:bold;&quot;&gt;UQ&lt;/span&gt; Duy nhất &amp;nbsp;|&amp;nbsp; Quan hệ: &lt;b&gt;1 ───&lt; N&lt;/b&gt; (Một - Nhiều)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="20" width="440" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 1. KHUON_VIEN ==================== -->
+        <mxCell id="tbl_khuon_vien" value="KHUON_VIEN" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0B3D91;fontColor=#FFFFFF;strokeColor=#0B3D91;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="270" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_1" value="PK  ma_khuon_vien : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_2" value="      ten_khuon_vien : VARCHAR(250)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_3" value="      ma_viet_tat : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_4" value="      dia_chi : VARCHAR(500)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_5" value="      mo_ta : VARCHAR(1000)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="kv_6" value="      dang_su_dung : TINYINT(1)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_khuon_vien">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 2. DAY_NHA ==================== -->
+        <mxCell id="tbl_day_nha" value="DAY_NHA" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#0B3D91;fontColor=#FFFFFF;strokeColor=#0B3D91;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="400" y="110" width="270" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_1" value="PK  ma_day_nha : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_2" value="FK  ma_khuon_vien : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_3" value="      ten_day_nha : VARCHAR(250)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_4" value="      ma_toa : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_5" value="      tong_so_tang : INT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dn_6" value="      dang_su_dung : TINYINT(1)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_day_nha">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 3. PHONG_HOC ==================== -->
+        <mxCell id="tbl_phong_hoc" value="PHONG_HOC" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1565C0;fontColor=#FFFFFF;strokeColor=#1565C0;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="760" y="110" width="310" height="294" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_1" value="PK  ma_phong_hoc : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="30" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_2" value="FK  ma_day_nha : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="54" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_3" value="      so_phong : VARCHAR(50)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="78" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_4" value="      loai_phong : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="102" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_5" value="      tang_so : INT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="126" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_6" value="UQ  ma_qr_dinh_danh : VARCHAR(100)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="150" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_7" value="      so_may_lanh, so_quat, so_tivi : INT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="174" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_8" value="      so_cong_hdmi, so_bang_viet : INT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="198" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_9" value="      so_ban_sinh_vien, so_ban_giao_vien : INT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="222" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_10" value="      so_may_tinh, so_ban_phim, so_cpu, so_chuot : INT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="246" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_11" value="      dang_su_dung : TINYINT(1)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_phong_hoc">
+          <mxGeometry y="270" width="310" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 4. THIET_BI ==================== -->
+        <mxCell id="tbl_thiet_bi" value="THIET_BI (Vòng đời &amp; Mã QR Thiết bị)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#00695C;fontColor=#FFFFFF;strokeColor=#00695C;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="110" width="320" height="342" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_1" value="PK  ma_thiet_bi : INT UNSIGNED (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="30" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_2" value="FK  ma_phong_hoc : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="54" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_3" value="UQ  ma_tai_san : VARCHAR(50)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="78" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_4" value="UQ  ma_qr_thiet_bi : VARCHAR(100)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="102" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_5" value="      ten_thiet_bi : VARCHAR(150)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="126" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_6" value="      loai_thiet_bi : VARCHAR(80)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="150" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_7" value="      vi_tri_lap_dat : VARCHAR(150)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="174" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_8" value="      ngay_lap_dat : DATE" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="198" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_9" value="      han_bao_hanh : DATE" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="222" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_10" value="      chu_ky_bao_tri_thang : INT (default 6)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="246" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_11" value="      ngay_bao_tri_gan_nhat : DATE" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="270" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_12" value="      ngay_bao_tri_tiep_theo : DATE" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="294" width="320" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_13" value="      trang_thai : VARCHAR(50)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thiet_bi">
+          <mxGeometry y="318" width="320" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 5. LICH_SU_BAO_TRI ==================== -->
+        <mxCell id="tbl_lich_su_bao_tri" value="LICH_SU_BAO_TRI" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#00897B;fontColor=#FFFFFF;strokeColor=#00897B;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="110" width="300" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_1" value="PK  ma_bao_tri : INT UNSIGNED (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="30" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_2" value="FK  ma_thiet_bi : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="54" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_3" value="      loai_hoat_dong : VARCHAR(80)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="78" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_4" value="      ngay_thuc_hien : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="102" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_5" value="      nguoi_thuc_hien : VARCHAR(120)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="126" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_6" value="      noi_dung : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="150" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_7" value="      chi_phi : DECIMAL(12,0)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="174" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_8" value="      ket_qua : VARCHAR(100)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_bao_tri">
+          <mxGeometry y="198" width="300" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 6. LOAI_SU_CO ==================== -->
+        <mxCell id="tbl_loai_su_co" value="LOAI_SU_CO" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#6A1B9A;fontColor=#FFFFFF;strokeColor=#6A1B9A;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="270" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="lsc_1" value="PK  ma_loai_su_co : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_loai_su_co">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsc_2" value="      ten_loai_su_co : VARCHAR(200)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_loai_su_co">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsc_3" value="      bieu_tuong : VARCHAR(100)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_loai_su_co">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsc_4" value="      mo_ta_chi_tiet : VARCHAR(1000)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_loai_su_co">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 7. NGUOI_DUNG ==================== -->
+        <mxCell id="tbl_nguoi_dung" value="NGUOI_DUNG" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#1B5E20;fontColor=#FFFFFF;strokeColor=#1B5E20;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="530" width="290" height="294" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_1" value="PK  ma_nguoi_dung : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_2" value="UQ  ten_dang_nhap : VARCHAR(100)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_3" value="      ho_va_ten : VARCHAR(200)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_4" value="UQ  email_tvu : VARCHAR(200)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_5" value="      so_dien_thoai : VARCHAR(50)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_6" value="      mat_khau_ma_hoa : VARCHAR(500)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_7" value="      vai_tro : VARCHAR(50) (Admin/KTV/GV/SV)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_8" value="      lop_hoac_don_vi : VARCHAR(200)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="198" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_9" value="      avatar : VARCHAR(500)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="222" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_10" value="      ngay_tao : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="246" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="nd_11" value="      dang_hoat_dong : TINYINT(1)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_nguoi_dung">
+          <mxGeometry y="270" width="290" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 8. SU_CO (TRUNG TÂM) ==================== -->
+        <mxCell id="tbl_su_co" value="SU_CO (Phiếu Báo Cáo Sự Cố)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#C62828;fontColor=#FFFFFF;strokeColor=#C62828;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="660" y="470" width="350" height="438" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_1" value="PK  ma_su_co_id : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="30" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_2" value="UQ  ma_phieu_su_co : VARCHAR(100)" style="text;strokeColor=none;fillColor=#D1FAE5;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#047857;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="54" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_3" value="      tieu_de : VARCHAR(300)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="78" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_4" value="      mo_ta_hu_hong : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="102" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_5" value="FK  ma_phong_hoc : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="126" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_6" value="FK  ma_thiet_bi : INT (NULL)" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="150" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_7" value="      danh_sach_ma_thiet_bi : TEXT (JSON IDs)" style="text;strokeColor=none;fillColor=#E0F2F1;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#00695C;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="174" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_8" value="FK  ma_loai_su_co : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="198" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_9" value="      vi_tri_trong_phong : VARCHAR(250)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="222" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_10" value="      muc_do_uu_tien : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="246" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_11" value="      trang_thai : VARCHAR(50)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="270" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_12" value="FK  nguoi_bao_cao_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="294" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_13" value="FK  ky_thuat_vien_id : INT (NULL)" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="318" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_14" value="      ngay_gui_bao_cao : DATETIME" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="342" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_15" value="      ngay_phan_cong : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="366" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_16" value="      ngay_hoan_thanh : DATETIME" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="390" width="350" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sc_17" value="      ngay_dong_phieu : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_su_co">
+          <mxGeometry y="414" width="350" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 9. HINH_ANH_SU_CO ==================== -->
+        <mxCell id="tbl_hinh_anh" value="HINH_ANH_SU_CO" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#37474F;fontColor=#FFFFFF;strokeColor=#37474F;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="510" width="290" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_1" value="PK  ma_hinh_anh : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_2" value="FK  ma_su_co_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_3" value="      duong_dan_anh : VARCHAR(500)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_4" value="      loai_hinh_anh : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_5" value="      ngay_chup_anh : DATETIME" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ha_6" value="FK  nguoi_chup_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_hinh_anh">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 10. LICH_SU_XU_LY ==================== -->
+        <mxCell id="tbl_lich_su_xl" value="LICH_SU_XU_LY" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#37474F;fontColor=#FFFFFF;strokeColor=#37474F;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1550" y="510" width="310" height="198" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_1" value="PK  ma_lich_su : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="30" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_2" value="FK  ma_su_co_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="54" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_3" value="FK  nguoi_thuc_hien_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="78" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_4" value="      trang_thai_cu : VARCHAR(50)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="102" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_5" value="      trang_thai_moi : VARCHAR(50)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="126" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_6" value="      noi_dung_ghi_chu : TEXT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="150" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lsxl_7" value="      thoi_gian_cap_nhat : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_lich_su_xl">
+          <mxGeometry y="174" width="310" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 11. DANH_GIA_NGHIEM_THU ==================== -->
+        <mxCell id="tbl_danh_gia" value="DANH_GIA_NGHIEM_THU" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#455A64;fontColor=#FFFFFF;strokeColor=#455A64;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="380" y="990" width="290" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_1" value="PK  ma_danh_gia : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_2" value="FK  ma_su_co_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_3" value="FK  nguoi_danh_gia_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_4" value="      so_sao_hai_long : INT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_5" value="      y_kien_phan_hoi : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="dg_6" value="      ngay_danh_gia : DATETIME" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_danh_gia">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 12. THONG_BAO ==================== -->
+        <mxCell id="tbl_thong_bao" value="THONG_BAO" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#455A64;fontColor=#FFFFFF;strokeColor=#455A64;rounded=1;arcSize=6;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="820" y="990" width="300" height="198" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_1" value="PK  ma_thong_bao : INT (AI)" style="text;strokeColor=none;fillColor=#FEF3C7;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="30" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_2" value="FK  nguoi_nhan_id : INT" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="54" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_3" value="FK  ma_su_co_id : INT (NULL)" style="text;strokeColor=none;fillColor=#DBEAFE;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;fontColor=#0B3D91;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="78" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_4" value="      tieu_de : VARCHAR(250)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="102" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_5" value="      noi_dung_thong_bao : TEXT" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="126" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_6" value="      da_doc : TINYINT(1)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="150" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="tba_7" value="      ngay_gui : DATETIME" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;" vertex="1" parent="tbl_thong_bao">
+          <mxGeometry y="174" width="300" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CÁC QUAN HỆ (CROW'S FOOT) ==================== -->
+
+        <!-- 1. KHUON_VIEN (1) -> (N) DAY_NHA -->
+        <mxCell id="rel_kv_dn" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0B3D91;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#0B3D91;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="kv_1" target="dn_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2. DAY_NHA (1) -> (N) PHONG_HOC -->
+        <mxCell id="rel_dn_ph" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565C0;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#1565C0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dn_1" target="ph_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 3. PHONG_HOC (1) -> (N) THIET_BI -->
+        <mxCell id="rel_ph_tb" value="1 : N (chứa thiết bị)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#00695C;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#00695C;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ph_1" target="tb_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 4. THIET_BI (1) -> (N) LICH_SU_BAO_TRI -->
+        <mxCell id="rel_tb_bt" value="1 : N (vòng đời)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#00897B;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#00897B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tb_1" target="bt_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 5. PHONG_HOC (1) -> (N) SU_CO -->
+        <mxCell id="rel_ph_sc" value="1 : N (xảy ra tại)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C62828;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#C62828;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_phong_hoc" target="tbl_su_co">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 6. THIET_BI (0..1 / N) -> (N) SU_CO -->
+        <mxCell id="rel_tb_sc" value="gắn mã thiết bị (1/N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#00695C;strokeWidth=2;dashed=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=11;fontStyle=1;fontColor=#00695C;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_thiet_bi" target="sc_6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 7. LOAI_SU_CO (1) -> (N) SU_CO -->
+        <mxCell id="rel_lsc_sc" value="1 : N (phân loại)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6A1B9A;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#6A1B9A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="lsc_1" target="sc_8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 8. NGUOI_DUNG (1) -> (N) SU_CO (người báo cáo) -->
+        <mxCell id="rel_nd_sc_rep" value="báo cáo (1 : N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1B5E20;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#1B5E20;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="nd_1" target="sc_12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 9. NGUOI_DUNG (1) -> (N) SU_CO (KTV xử lý) -->
+        <mxCell id="rel_nd_sc_ktv" value="phụ trách KTV (0..1 : N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=1.8;dashed=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=11;fontColor=#2E7D32;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="nd_7" target="sc_13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 10. SU_CO (1) -> (N) HINH_ANH_SU_CO -->
+        <mxCell id="rel_sc_ha" value="1 : N (1–5 ảnh)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#37474F;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=11;fontStyle=1;fontColor=#37474F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="sc_1" target="ha_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 11. SU_CO (1) -> (N) LICH_SU_XU_LY -->
+        <mxCell id="rel_sc_lsxl" value="1 : N (nhật ký)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#37474F;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;fontSize=11;fontStyle=1;fontColor=#37474F;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_su_co" target="tbl_lich_su_xl">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="750" />
+              <mxPoint x="1705" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 12. SU_CO (1) -> (N) DANH_GIA_NGHIEM_THU -->
+        <mxCell id="rel_sc_dg" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#455A64;strokeWidth=2;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=11;fontStyle=1;fontColor=#455A64;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_su_co" target="tbl_danh_gia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 13. SU_CO (1) -> (N) THONG_BAO -->
+        <mxCell id="rel_sc_tba" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#455A64;strokeWidth=2;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=11;fontStyle=1;fontColor=#455A64;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_su_co" target="tbl_thong_bao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 14. NGUOI_DUNG (1) -> (N) DANH_GIA_NGHIEM_THU -->
+        <mxCell id="rel_nd_dg" value="đánh giá (1 : N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1B5E20;strokeWidth=1.6;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=10.5;fontColor=#1B5E20;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_nguoi_dung" target="dg_3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="1080" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 15. NGUOI_DUNG (1) -> (N) THONG_BAO -->
+        <mxCell id="rel_nd_tba" value="nhận thông báo (1 : N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1B5E20;strokeWidth=1.6;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;fontSize=10.5;fontColor=#1B5E20;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tbl_nguoi_dung" target="tbl_thong_bao">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="130" y="1240" />
+              <mxPoint x="970" y="1240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
